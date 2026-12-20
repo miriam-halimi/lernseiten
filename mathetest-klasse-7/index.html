@@ -55,6 +55,7 @@ label span{min-width:92px}
 input[type=range]{flex:1;min-width:0;height:34px;accent-color:var(--plus)}
 svg{display:block;width:100%;height:auto}
 svg text{fill:var(--ink);font:700 15px system-ui,sans-serif;text-anchor:middle}
+.div{display:block;white-space:pre;font:1.15rem/1.45 Consolas,'Roboto Mono',monospace;background:var(--bg);border-radius:12px;padding:10px 14px;margin:8px 0;width:fit-content;max-width:100%;overflow-x:auto}.div u{text-underline-offset:4px}.div i{font-style:normal;font-weight:700;color:var(--ok)}
 </style>
 </head>
 <body>
@@ -151,6 +152,23 @@ const VZ=r=>r<0?'Verschiedene Zeichen, also <span class="m">minus</span>.':'Glei
 const mische=a=>a.sort(()=>Math.random()-.5), kette=a=>a.map((n,i)=>i?t(n):z(n)).join(' ');
 const xt=(n,erst)=>c(n,(n<0?(erst?'−':'− '):(erst?'':'+ '))+abs(n)+'x');
 const schritt=(...a)=>a.map((x,i)=>`<b>${i+1}.</b> ${x}`).join('<br>');
+/* Schriftlich teilen wie im verlinkten Video: Stelle fuer Stelle, drunter schreiben, abziehen, naechste Ziffer holen.
+   bild = Rechnung untereinander, w = Erklaerung je Stelle. Nur fuer Aufgaben, die aufgehen. */
+function teilen(a,b){
+  const s=''+a,w=[];let i=1;while(+s.slice(0,i)<b)i++;
+  let cur=s.slice(0,i),bild=` ${s} : ${b} = ${a/b}`,text=i>1?`Wie oft passt die ${b} in die ${s.slice(0,i-1)}? Gar nicht. Also nimm die ${cur}.<br>`:'';
+  for(;;){
+    const n=Math.floor(+cur/b),p=n*b,rest=+cur-p,ende=i===s.length;
+    text+=`Wie oft passt die ${b} in die ${+cur}? <b>${n}-mal.</b> ${n} · ${b} = ${p}. Drunter schreiben, Strich, abziehen: ${+cur} − ${p} = ${rest}.`;
+    if(b>9&&n>2)text+=`<br><span class="soft">Unsicher? Nebenrechnung: ${b} · ${n-1} = ${p-b}. Da passt noch eine ${b} dazu, das sind ${p}. Also ${n}-mal.</span>`;
+    w.push(text);
+    bild+=`\n${' '.repeat(i-cur.length)}<u>−${(''+p).padStart(cur.length)}</u>\n${' '.repeat(i+1-(''+rest).length)}${rest}`;
+    if(ende)break;
+    bild+=`<i>${s[i]}</i>`;cur=''+rest+s[i];
+    text=`Die nächste Ziffer herunterholen, die <b>${s[i]}</b> (grün). Jetzt steht da ${+cur}.<br>`;i++;
+  }
+  return{bild:`<span class="div">${bild}</span>`,w};
+}
 const S={4:schwer4,
 7(){
   const art=R(0,3);
@@ -167,8 +185,8 @@ const S={4:schwer4,
   const a=R(2,6)*sg(),b=R(1,9)*sg(),xs=pick([[-1,0,1,2],[1,2,3,4]]),y=xs.map(x=>a*x+b);
   return{q:tabelle('x','Wert',xs,y),f:'Finde die Zuordnungsvorschrift.',tab:[xs,y,a,b],o:[regel(a,b)],w:schritt(`Von Schritt zu Schritt ändert sich der Wert immer um ${z(a)}. Also beginnt die Regel mit ${z(a)} · x.`,`Für x = 1 rechnen.<br>${z(a)} · 1 = ${z(a)}. In der Tabelle steht ${z(a+b)}. Es fehlt also ${t(b)}.`,`Probe mit x = 2.<br>${z(a)} · 2 ${t(b)} = ${z(2*a+b)}. Passt.`)}},
 5(){
-  const b=R(12,25),q=R(1,4)*10+R(2,9),A0=b*q,T0=Math.floor(q/10)*10,E=q-T0;let x=sg(),y=sg();if(x>0&&y>0)x=-1;
-  return{q:`${k(A0*x)} : ${k(b*y)}`,o:[z(q*x*y)],w:schritt(`Zeichen: ${VZ(x*y)} Ab jetzt ohne Zeichen.`,`Erst die Zehner: ${b} · ${T0} = ${b*T0}. Übrig bleiben ${A0} − ${b*T0} = ${A0-b*T0}.`,`Dann die Einer: ${b} · ${E} = ${b*E}. Passt genau.`,`Zusammen: ${T0} + ${E} = ${q}. Mit Zeichen: ${z(q*x*y)}`)}},
+  const b=R(12,25),q=R(1,4)*10+R(2,9),A0=b*q,g=teilen(A0,b);let x=sg(),y=sg();if(x>0&&y>0)x=-1;
+  return{q:`${k(A0*x)} : ${k(b*y)}`,o:[z(q*x*y)],w:schritt(`Zeichen: ${VZ(x*y)} Ab jetzt ohne Zeichen.${g.bild}`,...g.w,`Rest 0, fertig: ${q}. Mit Zeichen: ${z(q*x*y)}<br>Probe: ${q} · ${b} = ${A0}`)}},
 6(){
   const a=R(12,25)*sg(),art=R(0,2);
   if(!art){const d=pick([1,2,3])*sg(),n=100+d;
@@ -199,9 +217,9 @@ const KO={
 5(){
   let x=sg(),y=sg();if(x>0&&y>0)x=-1;const g=x*y;
   if(R(0,1)){const B=pick([2,3,4,6,7,8,9,12,15]),Q=R(2,12),a=B*Q;
-    return{q:`${k(x*a/10)} : ${k(y*B/10)}`,o:[z(g*Q)],w:schritt(`Zeichen: ${VZ(g)}`,`Bei beiden Zahlen das Komma eine Stelle nach rechts: ${a} : ${B}`,`${a} : ${B} = ${Q}. Mit Zeichen: ${z(g*Q)}`,`Probe: ${k(g*Q)} · ${k(y*B/10)} = ${z(x*a/10)}`)}}
+    return{q:`${k(x*a/10)} : ${k(y*B/10)}`,o:[z(g*Q)],w:schritt(`Zeichen: ${VZ(g)}`,`Bei beiden Zahlen das Komma eine Stelle nach rechts: ${a} : ${B}`,`${a} : ${B} = ${Q}${Q>9?teilen(a,B).bild:'. '}Mit Zeichen: ${z(g*Q)}`,`Probe: ${k(g*Q)} · ${k(y*B/10)} = ${z(x*a/10)}`)}}
   let B,Q;do{B=R(2,9);Q=Z(2,19)}while(B*Q%10===0);const a=B*Q;
-  return{q:`${k(x*a/10)} : ${k(y*B)}`,o:[z(g*Q/10)],w:schritt(`Zeichen: ${VZ(g)}`,`Ohne Komma: ${a} : ${B} = ${Q}`,`${de(a/10)} hat eine Kommastelle, also auch das Ergebnis: ${de(Q/10)}`,`Mit Zeichen: ${z(g*Q/10)}. Probe: ${k(g*Q/10)} · ${k(y*B)} = ${z(x*a/10)}`)}},
+  return{q:`${k(x*a/10)} : ${k(y*B)}`,o:[z(g*Q/10)],w:schritt(`Zeichen: ${VZ(g)}`,`Ohne Komma: ${a} : ${B} = ${Q}${Q>9?teilen(a,B).bild:''}`,`${de(a/10)} hat eine Kommastelle, also auch das Ergebnis: ${de(Q/10)}`,`Mit Zeichen: ${z(g*Q/10)}. Probe: ${k(g*Q/10)} · ${k(y*B)} = ${z(x*a/10)}`)}},
 6(){
   if(R(0,1)){const a=R(2,9)*sg(),b=R(2,12),d=R(1,9)*sg();
     return{q:`${k(a)} · (${z(b)} ${t(d/10)})`,f:'Ausmultiplizieren, dann ausrechnen.',o:[z((a*b*10+a*d)/10)],w:schritt(`${k(a)} · ${z(b)} = ${z(a*b)}`,`${k(a)} · ${k(d/10)} = ${z(a*d/10)}`,`Zusammen: ${kette([a*b,a*d/10])} = ${z((a*b*10+a*d)/10)}`)}}
