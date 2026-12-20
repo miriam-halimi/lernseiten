@@ -73,13 +73,13 @@ const v=(n,x)=>c(n,(n<0?'(−':'(+')+x+')');                     // Zahl mit sic
 const T={
 4:{name:'Multiplikation',kurz:'Gleiche Zeichen: plus. Verschiedene Zeichen: minus.',bsp:`${k(-3)} · ${k(-4)} = ${z(12)}`},
 5:{name:'Division',kurz:'Genau dieselbe Zeichen-Regel wie beim Malnehmen.',bsp:`${k(-12)} : ${z(3)} = ${z(-4)}`},
-6:{name:'Distributivgesetz',kurz:'Die Zahl vor der Klammer wird mit jeder Zahl in der Klammer malgenommen.',bsp:`${z(4)} · (${z(10)} ${t(3)}) = ${z(40)} ${t(12)}`},
+6:{name:'Distributivgesetz',kurz:'Die Zahl vor der Klammer wird mit jeder Zahl in der Klammer malgenommen.',bsp:`${z(4)} · (${z(10)} ${t(3)}) = ${z(40)} ${t(12)} = ${z(52)}`},
 7:{name:'Fallen beim schrittweisen Subtrahieren',kurz:'Zu viel abgezogen? Dann den Rest wieder dazugeben. Zu wenig? Dann weiter abziehen.',bsp:`${z(63)} ${t(-28)} = ${z(63)} ${t(-30)} ${t(2)}`},
 10:{name:'Zuordnungen',kurz:'Zu jedem Wert gehört genau ein anderer Wert. Das kann man auf fünf Arten zeigen.',bsp:'3 Kugeln Eis → 6 €'},
 11:{name:'Zuordnungsvorschriften',kurz:'Die Vorschrift ist die Rechenregel: Setz eine Zahl für x ein und rechne aus.',bsp:`x → ${z(2)} · x ${t(3)}`},
-8:{name:'Rechenvorteil (Kommutativgesetz)',kurz:'Du darfst umsortieren. Das Zeichen vor der Zahl zieht immer mit um.',bsp:`${z(-17)} ${t(38)} ${t(-3)} = ${z(-17)} ${t(-3)} ${t(38)}`},
+8:{name:'Rechenvorteil (Kommutativgesetz)',kurz:'Du darfst umsortieren. Das Zeichen vor der Zahl zieht immer mit um.',bsp:`${z(-17)} ${t(38)} ${t(-3)} = ${z(-17)} ${t(-3)} ${t(38)} = ${z(18)}`},
 K:{name:'Rechnen mit Kommazahlen',kurz:'Rechne erst ohne Komma. Setz das Komma ganz am Ende.',bsp:`${k(-2.4)} · ${z(1.5)} = ${z(-3.6)}`},
-9:{name:'Klammern auflösen',kurz:'Plus davor: alles bleibt. Minus davor: jedes Zeichen in der Klammer dreht sich um.',bsp:`${z(20)} − (${z(8)} ${t(-5)}) = ${z(20)} ${t(-8)} ${t(5)}`}
+9:{name:'Klammern auflösen',kurz:'Plus davor: alles bleibt. Minus davor: jedes Zeichen in der Klammer dreht sich um.',bsp:`${z(20)} − (${z(8)} ${t(-5)}) = ${z(20)} ${t(-8)} ${t(5)} = ${z(17)}`}
 };
 
 /* ---------- Übungsaufgaben: opts[0] ist richtig ---------- */
@@ -103,7 +103,7 @@ const A={
   if(R(0,1)){const s=pick([10,20,100]),b=R(1,s-1),a=R(2,9)*sg();
     return{q:`${k(a)} · ${z(b)} + ${k(a)} · ${z(s-b)}`,o:zahlen(a*s,-a*s,s),w:`${k(a)} steckt in beiden Teilen. Also zusammenfassen: ${k(a)} · (${z(b)} ${t(s-b)}) = ${k(a)} · ${z(s)} = ${z(a*s)}.`}}
   const a=R(2,9)*sg(),b=pick([10,20,30]),d=R(2,9)*sg(),e=(x,y)=>z(x)+' '+t(y);
-  return{q:`${k(a)} · (${z(b)} ${t(d)})`,f:'Was kommt heraus, wenn du ausmultiplizierst?',o:[e(a*b,a*d),e(a*b,-a*d),e(a*b,d),e(-a*b,a*d)],w:`${k(a)} · ${z(b)} = ${z(a*b)} und ${k(a)} · ${k(d)} = ${z(a*d)}. Beide Zahlen kommen dran.`}},
+  return{q:`${k(a)} · (${z(b)} ${t(d)})`,f:'Erst ausmultiplizieren, dann ausrechnen.',o:[`${e(a*b,a*d)} = ${z(a*(b+d))}`,e(a*b,-a*d),e(a*b,d),e(-a*b,a*d)],w:`${k(a)} · ${z(b)} = ${z(a*b)} und ${k(a)} · ${k(d)} = ${z(a*d)}. Beide Zahlen kommen dran. Zusammen: ${e(a*b,a*d)} = ${z(a*(b+d))}.<br><b>Gegenprobe:</b> Klammer zuerst, ${z(b)} ${t(d)} = ${z(b+d)}, dann ${k(a)} · ${z(b+d)} = ${z(a*(b+d))}.`}},
 8(){
   if(R(1,10)<4){const [x,y]=pick([[4,25],[2,50],[5,20]]),a=x*sg(),d=y*sg(),b=pick([3,7,9,13]),r=a*b*d;
     return{q:`${k(a)} · ${z(b)} · ${k(d)}`,o:zahlen(r,-r,r/10),w:`Erst die Freunde: ${k(a)} · ${k(d)} = ${z(a*d)}. Dann mal ${b}.`}}
@@ -113,7 +113,7 @@ const A={
   if(R(0,1)){const a=R(2,6)*sg(),b=R(2,9)*sg(),e=(x,y)=>c(x,(x<0?'−':'')+abs(x)+'x')+' '+t(y);
     return{q:`${z(a)} · (x ${t(b)})`,f:'Wie sieht es ohne Klammer aus?',o:[e(a,a*b),e(a,-a*b),e(a,b),e(-a,a*b)],w:`${k(a)} · x und ${k(a)} · ${k(b)} = ${z(a*b)}.`}}
   const v0=R(1,10)<8?-1:1,n=R(15,30),a=R(6,9)*sg(),b=R(2,5)*sg(),e=(x,y)=>z(n)+' '+t(x)+' '+t(y);
-  return{q:`${z(n)} ${v0<0?'−':'+'} (${z(a)} ${t(b)})`,f:'Wie sieht es ohne Klammer aus?',o:[e(v0*a,v0*b),e(v0*a,-v0*b),e(-v0*a,v0*b),e(-v0*a,-v0*b)],w:v0<0?'Minus vor der Klammer: beide Zeichen drehen sich um.':'Plus vor der Klammer: alles bleibt, wie es ist.'}}
+  return{q:`${z(n)} ${v0<0?'−':'+'} (${z(a)} ${t(b)})`,f:'Erst die Klammer auflösen, dann ausrechnen.',o:[`${e(v0*a,v0*b)} = ${z(n+v0*(a+b))}`,e(v0*a,-v0*b),e(-v0*a,v0*b),e(-v0*a,-v0*b)],w:`${v0<0?'Minus vor der Klammer: beide Zeichen drehen sich um.':'Plus vor der Klammer: alles bleibt, wie es ist.'}<br><b>Gegenprobe:</b> Klammer zuerst, ${z(a)} ${t(b)} = ${z(a+b)}, dann ${z(n)} ${v0<0?'−':'+'} ${k(a+b)} = ${z(n+v0*(a+b))}.`}}
 };
 /* ---------- Koordinatensystem und Tabelle ---------- */
 function plot(fn,o){
@@ -374,7 +374,7 @@ K:{bild:`Denk an Geld.<br><b>Mal:</b> 3 Brötchen zu 0,40 €. 3 · 4 = 12, eine
  hakt:[['Das Zeichen stimmt nicht','Mach die Probe: zurück malnehmen. Dann findest du den Fehler selbst.'],['Die Zahl stimmt nicht','Dann hakt das Einmaleins, nicht das Minus.']]},
 6:{bild:`4 Freunde gehen ins Kino. Jeder zahlt 10 € Karte und 3 € Getränk. Entweder 4 · 13 €, oder 4 · 10 € und 4 · 3 €. Beides sind 52 €.`,
  sag:'Jeder in der Klammer bekommt etwas ab. Mal mit dem Finger einen Pfeil zu jeder Zahl.',
- frag:[['Wie rechnest du 7 · 98 im Kopf?',`7 · (100 − 2) = 700 − 14 = ${z(686)}`],['Und rückwärts: 8 · 17 + 8 · 3?',`Die 8 steckt in beiden: 8 · (17 + 3) = 8 · 20 = ${z(160)}`]],
+ frag:[['Wozu ausmultiplizieren, wenn man die Klammer einfach ausrechnen kann?',`Bei reinen Zahlen geht beides, nimm den leichteren Weg. Nötig wird es, wenn ein x in der Klammer steht: 7 · (x − 9) = 7x − 63. Da lässt sich die Klammer nicht vorher ausrechnen.`],['Wie rechnest du 7 · 98 im Kopf?',`7 · (100 − 2) = 700 − 14 = ${z(686)}`],['Und rückwärts: 8 · 17 + 8 · 3?',`Die 8 steckt in beiden: 8 · (17 + 3) = 8 · 20 = ${z(160)}`]],
  hakt:[['4 · (10 + 3) = 40 + 3 ist falsch','Die zweite Zahl wurde vergessen. Im Kino-Bild: Wer zahlt die Getränke der anderen drei?'],['Das zweite Zeichen ist falsch','Schreib beide Malaufgaben einzeln auf.']]},
 8:{bild:`Kontoauszug: 17 € weg, 38 € dazu, 3 € weg. Die Reihenfolge ist für den Endstand egal. Also erst die beiden Ausgaben: zusammen 20 € weg. Dann 38 € dazu, macht ${z(18)}.`,
  sag:'Such erst zwei Zahlen, die zusammen glatt werden. Nimm das Zeichen davor immer mit.',
