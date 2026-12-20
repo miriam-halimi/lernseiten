@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Prozent und Zinsen Klasse 7">
+<meta property="og:description" content="Prozentwert, Prozentsatz, Grundwert, Rabatt und Zinsen: erklärt, mit Videos und Übungen.">
+<title>Prozent und Zinsen Klasse 7</title>
+<link rel="stylesheet" href="../gemeinsam.css">
+</head>
+<body>
+<script src="../gemeinsam.js"></script>
+<script>
+const DING=[['Ein','Fahrrad','es'],['Eine','Waschmaschine','sie'],['Ein','Handy','es'],['Eine','Jacke','sie'],['Eine','Spielkonsole','sie'],['Eine','Gitarre','sie'],['Ein','Schreibtisch','er'],['Ein','Kopfhörer','er']];
+/* Streifen: 100 % sind die ganze Breite */
+const streifen=(p,g,w,e=' €')=>`<svg viewBox="0 0 312 92" role="img" aria-label="Prozentstreifen, ${n(p)} Prozent markiert"><rect x="6" y="28" width="300" height="34" rx="4" fill="var(--bg)" stroke="var(--soft)"/><rect class="wa" x="6" y="28" width="${3*Math.min(p,100)}" height="34" rx="4"/><text x="${Math.max(24,Math.min(284,6+3*p))}" y="20" style="font-size:13px">${n(p)} %</text><text x="${Math.max(30,Math.min(276,6+3*p))}" y="82" style="font-size:13px">${w}${e}</text>${p<72?`<text x="286" y="20" style="font-size:13px;font-weight:400">100 %</text><text x="278" y="82" style="font-size:13px;font-weight:400">${g}${e}</text>`:''}</svg>`;
+const drei=(p,g,w)=>`<p class="soft">Grundwert G = ${g}<br>Prozentsatz p % = ${p}<br>Prozentwert W = ${w}</p>`;
+
+function wert(p,G){const e=G/100,W=rund(e*p,4);return{f:`Wie viel sind ${n(p)} % von ${eur(G)}?`,o:eur(W),chk:{art:'W',p,G,W},w:satz([['100 %',eur(G)],[': 100',': 100'],['1 %',eur(e)],['· '+n(p),'· '+n(p)],[n(p)+' %',eur(W)]],'r')+`<p>Nebenrechnung: ${n(G)} : 100 = ${n(e)}. Dann ${n(e)} · ${n(p)} = ${n(W)}.</p>`+drei(n(p)+' %',eur(G),'gesucht, also '+eur(W))}}
+function psatz(p,G){const e=G/100,W=rund(e*p,4);return{f:`Wie viel Prozent sind ${eur(W)} von ${eur(G)}?`,o:`${n(p)} %`,chk:{art:'W',p,G,W},w:satz([['100 %',eur(G)],[': 100',': 100'],['1 %',eur(e)],['· '+n(p),'· '+n(p)],[n(p)+' %',eur(W)]],'l')+`<p>Nebenrechnung: ${n(G)} : 100 = ${n(e)}. Wie oft passt ${n(e)} in ${n(W)}? ${n(W)} : ${n(e)} = ${n(p)}. Also links auch mal ${n(p)}.</p>`+drei('gesucht, also '+n(p)+' %',eur(G),eur(W))}}
+function grund(p,G){const e=G/100,W=rund(e*p,4);return{f:`${n(p)} % sind ${eur(W)}. Wie groß ist der Grundwert?`,o:eur(G),chk:{art:'W',p,G,W},w:satz([[n(p)+' %',eur(W)],[': '+n(p),': '+n(p)],['1 %',eur(e)],['· 100','· 100'],['100 %',eur(G)]],'r')+`<p>Nebenrechnung: ${n(W)} : ${n(p)} = ${n(e)}. Dann ${n(e)} · 100 = ${n(G)}.</p>`+drei(n(p)+' %','gesucht, also '+eur(G),eur(W))}}
+
+const BR=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,10],[3,10],[7,10],[9,10],[1,20],[1,25],[1,50]];
+const T1={name:'Was ist ein Prozent?',kurz:'Ein Prozent ist ein Hundertstel. 100 Prozent sind das Ganze.',bsp:`25 % = ${bruch(25,100)} = ${bruch(1,4)} = 0,25`,
+ bild:'Stell dir eine Tafel Schokolade mit 100 Stückchen vor. Ein Stückchen ist <b>1 %</b>. Isst du 25 Stückchen, hast du 25 % gegessen, also ein Viertel.<br><br>Bei jeder Aufgabe gibt es drei Dinge:<br><b>Grundwert (G)</b>: das Ganze, immer 100 %.<br><b>Prozentsatz (p %)</b>: die Zahl mit dem Prozentzeichen.<br><b>Prozentwert (W)</b>: so viel ist dieser Teil, zum Beispiel in Euro.',
+ video:[['ELKsWSoQUjo','Dreisatz, einfach erklärt (Prozentwert)','9:01','Am Anfang erklärt er die drei Wörter Grundwert, Prozentwert und Prozentsatz.']],
+ sag:'Das Ganze ist immer 100 Prozent.',
+ frag:[['Wie mache ich aus Prozent eine Kommazahl?','Durch 100 teilen. 25 % = 25 : 100 = 0,25 und 5 % = 0,05.'],['Wie mache ich aus einem Bruch Prozent?',`Auf Hundertstel erweitern: ${bruch(2,5)} = ${bruch(40,100)} = 40 %.`],['Welche sollte ich auswendig wissen?','50 % ist die Hälfte, 25 % ein Viertel, 20 % ein Fünftel, 10 % ein Zehntel, 1 % ein Hundertstel.'],['Gibt es mehr als 100 %?','Ja, beim Vergleichen. Kostet etwas 120 % vom alten Preis, ist es teurer geworden.']],
+ teile:[d=>regler(d,'Zum Ausprobieren: 100 Stückchen','',[['Prozent',0,100,25,1,' %']],p=>{let s='';for(let i=0;i<100;i++)s+=`<rect x="${56+i%10*20}" y="${4+Math.floor(i/10)*20}" width="18" height="18" rx="3" fill="${i<p?'var(--plus)':'var(--bg)'}" stroke="var(--line)"/>`;const g=(a,b)=>b?g(b,a%b):a,t=g(p,100);return `<svg viewBox="0 0 312 208" role="img" aria-label="${p} von 100 Kästchen gefärbt">${s}</svg><div class="calc">${p} % = ${bruch(p,100)}${p&&t>1&&p<100?` = ${bruch(p/t,100/t)}`:''} = ${n(p/100)}</div>`})],
+ hakt:[['5 % als 0,5 geschrieben','5 % sind 5 Hundertstel, also 0,05. Die 0,5 wären 50 %.'],['Grundwert und Prozentwert verwechselt','Frag dich: Was ist das Ganze? Das steht meistens hinter dem Wort „von“.']],
+ auf:{
+  Leicht(){const b=pick(BR),p=b[0]*100/b[1];return R(0,1)?{f:'Schreibe als Prozent.',q:bruch(...b),o:`${p} %`,chk:{art:'W',p,G:b[1],W:b[0]},w:weg(`Auf Hundertstel erweitern: ${b[1]} · ${100/b[1]} = 100`,`Oben auch: ${b[0]} · ${100/b[1]} = ${p}`,`${p} Hundertstel sind ${p} %.`)}:{f:'Schreibe als Kommazahl und als Bruch.',q:`${p} %`,o:`${n(p/100)} und ${bruch(...b)}`,chk:{art:'W',p,G:b[1],W:b[0]},w:weg(`${p} : 100 = ${n(p/100)}`,`Als Bruch: ${bruch(p,100)}`,`Kürzen mit ${100/b[1]}: ${bruch(...b)}`)}},
+  Schwer(){const p=R(2,99),G=100*R(2,9),W=G/100*p,f=pick([['Grundwert',eur(G),'das Ganze, also 100 %. Es steht hinter „von“.'],['Prozentsatz',p+' %','die Zahl mit dem Prozentzeichen.'],['Prozentwert',eur(W),'der Teil vom Ganzen, hier in Euro.']]);return{f:`„${p} % von ${eur(G)} sind ${eur(W)}.“`,q:`Was ist der ${f[0]}?`,o:f[1],chk:{art:'W',p,G,W},w:`<p>Der ${f[0]} ist ${f[2]}</p>${drei(p+' %',eur(G),eur(W))}`}}
+ }};
+
+const T2={name:'Prozentwert berechnen',kurz:'Gesucht: Wie viel ist dieser Teil?',bsp:satz([['100 %','500 €'],[': 100',': 100'],['1 %','5 €'],['· 8','· 8'],['8 %','40 €']],'r'),
+ bild:'Ein Fahrrad kostet 500 € und du sollst 8 % davon anzahlen. Das Ganze sind 500 €, also 100 %. Teil durch 100, dann weißt du, was <b>1 %</b> ist: 5 €. Acht davon sind 40 €.<br><br>Es ist ein ganz normaler Dreisatz. Nur dass er hier bei 100 % startet.',
+ video:[['ELKsWSoQUjo','Dreisatz, einfach erklärt (Prozentwert)','9:01','Genau diese Zahlen: 8 % von 500 €. Danach noch drei Aufgaben zum Mitrechnen.']],
+ sag:'100 Prozent hinschreiben. Runter auf 1 Prozent. Hoch auf das Gesuchte.',
+ frag:[['Geht es schneller?','Ja. 10 % sind ein Zehntel, 5 % die Hälfte davon. 15 % von 600 €: 60 € + 30 € = 90 €.'],['Gibt es eine Formel?','Ja: W = G · p : 100. Sie macht genau dasselbe wie der Dreisatz.'],['Geteilt durch 100, wie war das?','Zwei Nullen wegstreichen oder das Komma zwei Stellen nach links: 350 : 100 = 3,5.']],
+ teile:[d=>regler(d,'Zum Ausprobieren: der Prozentstreifen','',[['Das Ganze',100,900,500,100,' €'],['Prozentsatz',1,100,8,1,' %']],(G,p)=>streifen(p,n(G),n(G/100*p))+`<div class="note">1 % ist ${eur(G/100)}. Mal ${p} sind <b>${eur(G/100*p)}</b>.</div>`)],
+ hakt:[['Durch den Prozentsatz geteilt','8 % heißt nicht „geteilt durch 8“. Immer erst durch 100.'],['Nur links gerechnet','Was links passiert, passiert rechts auch.']],
+ auf:{
+  Leicht(){return wert(pick([2,3,4,5,6,7,8,9,10,15,20,25,50]),100*R(2,9))},
+  Schwer(){if(R(0,2)===0){const S=pick([300,400,500,600,800,1200]),q=pick([5,15,35,45,55,60]),W=S/100*q;return{f:`An einer Schule sind ${n(S)} Kinder. ${q} % kommen mit dem Bus. Wie viele sind das?`,o:`${n(W)} Kinder`,chk:{art:'W',p:q,G:S,W},w:satz([['100 %',n(S)+' Kinder'],[': 100',': 100'],['1 %',n(S/100)+' Kinder'],['· '+q,'· '+q],[q+' %',n(W)+' Kinder']],'r')+`<p>Nebenrechnung: ${n(S)} : 100 = ${n(S/100)}. Dann ${n(S/100)} · ${q} = ${n(W)}.</p>`}}
+   return wert(pick([12,15,18,24,35,45,60,65,85]),pick([150,250,350,450,1200,1500,2400,3500]))},
+  Komma(){return wert(pick([2.5,4.5,7.5,12.5,3,6,11]),pick([40,60,80,120,160,240]))}
+ }};
+
+const T3={name:'Prozentsatz berechnen',kurz:'Gesucht: Wie viel Prozent sind das?',bsp:satz([['100 %','200 €'],[': 100',': 100'],['1 %','2 €'],['· 40','· 40'],['40 %','80 €']],'l'),
+ bild:'Du hast 200 € gespart und gibst 80 € aus. Wie viel Prozent sind das? 1 % von 200 € sind 2 €. Jetzt fragst du: <b>Wie oft stecken die 2 € in den 80 €?</b> 40-mal. Also sind es 40 %.',
+ video:[['xooEyNT3OQc','Dreisatz: Prozentsatz berechnen','6:12','Genau diese Zahlen: 80 € von 200 €. Danach zwei schwerere.']],
+ sag:'Wie oft passt das eine Prozent in meinen Teil?',
+ frag:[['Was ist anders als beim Prozentwert?','Die ersten zwei Zeilen sind gleich. In der dritten kennst du diesmal die rechte Seite und suchst die linke.'],['Was, wenn es nicht aufgeht?','Dann kommt eine Kommazahl heraus, und du rundest. 125 € von 3.500 € sind rund 3,57 %.'],['Wie prüfe ich das?','Rechne zurück: 40 % von 200 € müssen wieder 80 € sein.']],
+ teile:[d=>klick(d,'Schritt für Schritt','In einer Klasse sind 25 Kinder, 7 fehlen. Wie viel Prozent sind das?',[`<p><b>1. Das Ganze sind 100 %.</b> Das Ganze ist die Klasse.</p>${satz([['100 %','25 Kinder']])}`,`<p><b>2. Runter auf 1 %.</b> 25 : 100 = 0,25. Ein Viertel Kind gibt es nicht, zum Rechnen ist es aber erlaubt.</p>${satz([['100 %','25 Kinder'],[': 100',': 100'],['1 %','0,25 Kinder']])}`,`<p><b>3. Rechts die 7 hinschreiben.</b> Wie komme ich von 0,25 auf 7? 7 : 0,25 = 28. Also mal 28, links und rechts.</p>${satz([['100 %','25 Kinder'],[': 100',': 100'],['1 %','0,25 Kinder'],['· 28','· 28'],['28 %','7 Kinder']],'l')}`,'<p><b>4. Prüfen.</b> 25 % wären ein Viertel, also gut 6 Kinder. 7 Kinder sind etwas mehr. 28 % passt.</p>'],true)],
+ hakt:[['Falsch herum geteilt','Immer den Teil durch das eine Prozent teilen: 80 : 2, nicht 2 : 80.'],['Das Ganze verwechselt','Das Ganze steht hinter „von“. Bei „20 € von 400 €“ sind 400 € die 100 %.']],
+ auf:{
+  Leicht(){return psatz(pick([2,3,4,5,6,8,10,15,20,25,30,40,50]),100*R(2,9))},
+  Schwer(){if(R(0,1)){const G=pick([20,25,40,50]),W=R(3,G-2),p=W/G*100,e=G/100;return{f:`Von ${G} Aufgaben hast du ${W} richtig. Wie viel Prozent sind das?`,o:`${n(p)} %`,chk:{art:'W',p,G,W},w:satz([['100 %',G+' Aufgaben'],[': 100',': 100'],['1 %',n(e)+' Aufgaben'],['· '+n(p),'· '+n(p)],[n(p)+' %',W+' Aufgaben']],'l')+`<p>Nebenrechnung: ${G} : 100 = ${n(e)}. Dann ${W} : ${n(e)} = ${n(p)}.</p>`}}
+   return psatz(pick([12,16,18,24,35,45,62,85]),pick([150,250,350,450,1200,1500,2400]))},
+  Komma(){const G=pick([300,700,900,1100,1300]),W=R(20,G/2),e=G/100,p=W/e,z=ist(p);return{f:`Wie viel Prozent sind ${eur(W)} von ${eur(G)}? Runde auf zwei Stellen nach dem Komma.`,o:`${z==='='?'':'≈ '}${n(p)} %`,chk:{art:'W',p,G,W},w:satz([['100 %',eur(G)],[': 100',': 100'],['1 %',eur(e)],['· '+n(p),'· '+n(p)],[n(p)+' %',eur(W)]],'l')+`<p>Nebenrechnung: ${n(G)} : 100 = ${n(e)}. Dann ${n(W)} : ${n(e)} ${z} ${n(p)}.</p>`}}
+ }};
+
+const T4={name:'Grundwert berechnen',kurz:'Gesucht: das Ganze. Diesmal steht 100 % ganz unten.',bsp:satz([['5 %','40 €'],[': 5',': 5'],['1 %','8 €'],['· 100','· 100'],['100 %','800 €']],'r'),
+ bild:'Du zahlst 40 € an, das sind 5 % vom Preis. Was kostet das Ganze? Du kennst die 100 % nicht, also fängst du mit dem an, was du weißt: <b>5 % sind 40 €</b>. Dann ist 1 % ein Fünftel davon, also 8 €. Und 100 % sind 100-mal so viel: 800 €.',
+ video:[['-I-h_ewk7G8','Dreisatz: Grundwert berechnen','5:43','Genau diese Zahlen und drei weitere Aufgaben. Er baut den Dreisatz „andersrum“ auf.'],['tsAZSNrwJLE','Grundwert, Prozentwert, Prozentsatz','8:50','Alle drei Fälle nacheinander, zum Wiederholen.']],
+ sag:'Ich fange mit dem an, was ich weiß. 100 Prozent kommen zum Schluss.',
+ frag:[['Woran erkenne ich, dass der Grundwert gesucht ist?','Die Zahl mit % und der Teil stehen da, das Ganze fehlt. Typisch: „Das sind 5 %. Wie viel sind es insgesamt?“'],['Warum teile ich diesmal nicht durch 100?','Weil oben nicht 100 % stehen. Du teilst durch die Prozentzahl, die da steht, damit 1 % herauskommt.'],['Wie prüfe ich das?','Das Ganze muss größer sein als der Teil (solange es weniger als 100 % sind).']],
+ teile:[d=>regler(d,'Zum Ausprobieren: vom Teil zum Ganzen','Der blaue Teil ist immer 60 €. Wie groß ist das Ganze?',[['Das sind',0,8,3]],i=>{const p=[5,10,15,20,25,30,50,60,75][i];d.querySelector('label b').textContent=p+' %';return streifen(p,n(6000/p),'60')+`<div class="note">60 : ${p} = ${n(60/p)}, das ist 1 %.<br>${n(60/p)} · 100 = <b>${eur(6000/p)}</b></div>`})],
+ hakt:[['Mit 100 % angefangen','Dann rechnest du den Teil vom Teil aus, und das Ergebnis ist kleiner als der Teil. Das kann nicht das Ganze sein.'],['Beim letzten Schritt falsch','Von 1 % auf 100 % geht es immer mit mal 100.']],
+ auf:{
+  Leicht(){return grund(pick([2,3,4,5,6,7,8,10,15,20,25,50]),100*R(2,9))},
+  Schwer(){if(R(0,1)){const S=pick([15,20,25,40,45]),K=pick([200,300,400,500,600,800]),W=K/100*S;return{f:`${n(W)} Kinder einer Schule sind im Sportverein. Das sind ${S} %. Wie viele Kinder hat die Schule?`,o:`${n(K)} Kinder`,chk:{art:'W',p:S,G:K,W},w:satz([[S+' %',n(W)+' Kinder'],[': '+S,': '+S],['1 %',n(K/100)+' Kinder'],['· 100','· 100'],['100 %',n(K)+' Kinder']],'r')+`<p>Nebenrechnung: ${n(W)} : ${S} = ${n(K/100)}. Dann ${n(K/100)} · 100 = ${n(K)}.</p>`}}return grund(pick([12,15,30,35,40,45,60,70,80]),pick([150,250,350,450,600,1200,1500,2500]))},
+  Komma(){return grund(pick([2.5,7.5,12.5,4,6]),pick([80,120,160,240,320]))}
+ }};
+
+const T5={name:'Rabatt und Preiserhöhung',kurz:'Billiger: Prozente weg von 100. Teurer: Prozente oben drauf.',bsp:'600 € mit 15 % Rabatt<br>600 € − 90 € = 510 €',
+ bild:'Ein Fahrrad kostet 600 €, du bekommst 15 % Rabatt. <b>Langer Weg:</b> erst den Rabatt ausrechnen (90 €), dann abziehen: 510 €.<br><br><b>Kurzer Weg:</b> Wenn 15 % wegfallen, bleiben 85 % übrig. Also gleich 600 · 0,85 = 510 €. Die 0,85 heißt <b>Wachstumsfaktor</b> (Lehrer Schmidt sagt „Prozentfaktor“).<br><br>Beim Teurerwerden genauso: 10 % mehr heißt 110 %, also mal 1,1.',
+ video:[['LdLcm8jFMv8','Prozentuale Preissenkung, langer und kurzer Weg','7:48','Das Fahrrad-Beispiel und beide Wege.'],['hyKgJKGCjHc','Preiserhöhung, Aufschlag berechnen','12:38','Dasselbe, wenn es teurer wird. Mit Faktor.']],
+ sag:'Was bleibt übrig? Damit rechne ich.',
+ frag:[['Erst 20 % teurer, dann 20 % billiger: gleicher Preis?','Nein. Aus 100 € werden 120 €. 20 % von 120 € sind 24 €, also bleiben 96 €. Die Prozente beziehen sich auf verschiedene Beträge.'],['Wie finde ich den Faktor?','Bei Rabatt 100 minus Prozent, bei Aufschlag 100 plus Prozent. Dann durch 100 teilen: 100 − 15 = 85, also 0,85.'],['Und zwei Änderungen hintereinander?','Einfach beide Faktoren nacheinander malnehmen: 100 · 1,2 · 0,8 = 96.'],['Wie komme ich zum alten Preis zurück?','Mit dem Grundwert-Dreisatz. Nach 20 % Rabatt kostet etwas 80 €, das sind 80 %. Dann ist 1 % gleich 1 €, und 100 % sind 100 €.']],
+ teile:[d=>regler(d,'Zum Ausprobieren: Rabatt oder Aufschlag','Links wird es billiger, rechts teurer. Der alte Preis ist 200 €.',[['Änderung',-50,50,-20,5,' %']],a=>`<svg viewBox="0 0 312 86" role="img" aria-label="Alter und neuer Preis als Balken"><rect x="6" y="6" width="200" height="30" fill="var(--bg)" stroke="var(--soft)"/><text x="106" y="27" style="font-size:14px">alt: 200 €</text><rect class="${a<0?'wc':a?'wb':'wa'}" x="6" y="50" width="${200+2*a}" height="30"/><text x="${6+(200+2*a)/2}" y="71" style="font-size:14px">neu: ${200+2*a} €</text></svg><div class="note">100 % ${a<0?'−':'+'} ${Math.abs(a)} % = ${100+a} %, also Faktor ${n(1+a/100)}<br>200 · ${n(1+a/100)} = <b>${200+2*a}</b></div>`)],
+ hakt:[['Nur den Rabatt angegeben','Gefragt ist meistens der neue Preis. Der Rabatt ist nur der Zwischenschritt.'],['Faktor 0,15 statt 0,85','Mit 0,15 rechnest du den Rabatt aus. Für den neuen Preis brauchst du, was übrig bleibt.']],
+ auf:{
+  Leicht(){const g=pick(DING),G=100*R(1,9),p=pick([5,10,20,25,50]),W=G/100*p,N=G-W;return{f:`${g[0]} ${g[1]} kostet ${eur(G)}. Es gibt ${p} % Rabatt. Wie viel zahlst du?`,o:eur(N),chk:{art:'neu',G,f:[-p],N},w:satz([['100 %',eur(G)],[': 100',': 100'],['1 %',eur(G/100)],['· '+p,'· '+p],[p+' %',eur(W)]])+`<p>Das ist der Rabatt. Jetzt abziehen: ${n(G)} − ${n(W)} = ${n(N)}</p><p><b>Kurzer Weg:</b> 100 % − ${p} % = ${100-p} %. Also ${n(G)} · ${n(1-p/100)} = ${n(N)}.</p>`}},
+  Schwer(){const g=pick(DING),k=R(0,2);
+   if(k===0){const G=50*R(3,24),p=pick([4,6,8,12,15,20]),W=G/100*p,N=G+W;return{f:`${g[0]} ${g[1]} kostet ${eur(G)}. Der Preis steigt um ${p} %. Wie viel kostet ${g[2]} jetzt?`,o:eur(N),chk:{art:'neu',G,f:[p],N},w:weg(`1 % ist ${n(G)} : 100 = ${n(G/100)}`,`Aufschlag: ${n(G/100)} · ${p} = ${n(W)}`,`Dazu: ${n(G)} + ${n(W)} = ${n(N)}`)+`<p><b>Kurzer Weg:</b> 100 % + ${p} % = ${100+p} %. Also ${n(G)} · ${n(1+p/100)} = ${n(N)}.</p>`}}
+   if(k===1){const G=100*R(2,9),a=pick([10,20,50]),b=pick([10,20,50]),Z=rund(G*(1+a/100)),N=rund(Z*(1-b/100));return{f:`Ein Preis von ${eur(G)} steigt erst um ${a} % und sinkt dann um ${b} %. Wie hoch ist er am Ende?`,o:eur(N),chk:{art:'neu',G,f:[a,-b],N},w:weg(`Erst mal ${n(1+a/100)}: ${n(G)} · ${n(1+a/100)} = ${n(Z)}`,`Dann mal ${n(1-b/100)}: ${n(Z)} · ${n(1-b/100)} = ${n(N)}`)+'<p>Die zweite Änderung bezieht sich auf den neuen Preis, nicht auf den alten.</p>'}}
+   const p=pick([10,20,25,30,40]),A=100*R(1,8),N=A/100*(100-p),e=g[0].toLowerCase();return{f:`Nach ${p} % Rabatt kostet ${e} ${g[1]} noch ${eur(N)}. Was war der alte Preis?`,o:eur(A),chk:{art:'neu',G:A,f:[-p],N},w:`<p>Der neue Preis ist der Rest: 100 % − ${p} % = ${100-p} %. Gesucht ist das Ganze.</p>`+satz([[100-p+' %',eur(N)],[': '+(100-p),': '+(100-p)],['1 %',eur(A/100)],['· 100','· 100'],['100 %',eur(A)]],'r')}}
+ }};
+
+function zins(K,p,i,art){   // art: Jahr, Monate, Tage
+  const t={Jahr:1,Monate:12,Tage:360}[art],Z=K*i*p/(100*t),was=art==='Jahr'?'1 Jahr':i===1?'1 Monat':`${i} ${art}`;
+  return{f:`Du legst ${eur(K)} für ${was} an und bekommst ${n(p)} % Zinsen im Jahr. Wie viel Zinsen sind das?`,o:eur(Z),chk:{art:'zins',K,p,i,t,Z},w:weg(`Aufschreiben: K = ${eur(K)}, i = ${was}, p = ${n(p)}`,`Formel${art==='Jahr'?'':' für '+art}: ${bruch('K · i · p',t===1?'100':'100 · '+t)}`,`Einsetzen: ${bruch(`${n(K)} · ${i} · ${n(p)}`,t===1?'100':'100 · '+t)}`,`Ausrechnen: ${n(K*i*p)} : ${n(100*t)} = ${n(Z)}`)+`<p>${art==='Jahr'?`Mit Dreisatz geht es genauso: 1 % sind ${eur(K/100)}, mal ${n(p)} sind ${eur(Z)}.`:`Ein Jahr hat beim Zinsrechnen ${t===12?'12 Monate':'360 Tage'}.`}</p>`}}
+const T6={name:'Zinsen',kurz:'Zinsen sind Prozentrechnung mit Geld auf der Bank.',bsp:'5.000 € zu 3 % für ein Jahr:<br>150 € Zinsen',
+ bild:`Gibst du der Bank Geld, bezahlt sie dich dafür. Leihst du dir Geld, bezahlst du. Das nennt man <b>Zinsen</b>.<table class="regeln umbruch"><tr><th>Prozente</th><th>Zinsen</th><th></th></tr><tr><td>Grundwert</td><td>Kapital: das Geld am Anfang</td><td>K</td></tr><tr><td>Prozentsatz</td><td>Zinssatz: gilt immer für ein Jahr</td><td>p&nbsp;%</td></tr><tr><td>Prozentwert</td><td>Zinsen: das Geld obendrauf</td><td>Z</td></tr></table><div class="form">Z = ${bruch('K · i · p','100')}</div><p class="soft">i ist die Zeit in Jahren. Lehrer Schmidt merkt sich das als „KIP-Formel“. Bei Monaten steht unten zusätzlich mal 12, bei Tagen mal 360.</p>`,
+ video:[['Yme_T-O_s2w','Zins und Zinsrechnung','11:46','Jahre, Monate und Tage, jeweils mit einem Beispiel.'],['0_CrFc3UdIg','Zinseszins, Jahr für Jahr','5:21','Was passiert, wenn das Geld mehrere Jahre liegen bleibt.']],
+ sag:'Der Zinssatz gilt für ein Jahr. Kürzer angelegt heißt weniger Zinsen.',
+ frag:[['Was ist Zinseszins?','Im zweiten Jahr bekommst du auch Zinsen auf die Zinsen vom ersten Jahr. Deshalb rechnet man Jahr für Jahr neu.'],['Warum 360 Tage?','Das ist eine Abmachung zum leichteren Rechnen: 12 Monate mit je 30 Tagen.'],['Zinsen oder Kapital am Ende?','Genau lesen. „Wie viel Zinsen?“ ist nur das Extra. „Wie viel Geld am Ende?“ heißt Kapital plus Zinsen.']],
+ teile:[d=>regler(d,'Zum Ausprobieren: Geld liegen lassen','Du legst 1.000 € an und hebst nichts ab.',[['Zinssatz',1,10,5,1,' %'],['Jahre',1,10,3]],(p,j)=>{let k=1000,s='';for(let i=1;i<=j;i++){const z=rund(k*p/100);s+=`<tr><td>${i}</td><td>${eur(k)}</td><td>${eur(z)}</td></tr>`;k=rund(k+z)}return `<table class="regeln"><tr><th>Jahr</th><th>Geld am Anfang</th><th>Zinsen</th></tr>${s}</table><div class="note">Am Ende: <b>${eur(k)}</b>. Die Zinsen werden jedes Jahr ein bisschen mehr.</div>`})],
+ hakt:[['Monate wie Jahre gerechnet','Bei 3 Monaten gibt es nur ein Viertel der Jahreszinsen. Mal 3 und durch 12.'],['Beim Zinseszins nur mal Jahre','3 Jahre zu 2 % sind etwas mehr als 6 %, weil auch die Zinsen Zinsen bringen.']],
+ auf:{
+  Leicht(){return zins(1000*R(1,9),R(1,6),1,'Jahr')},
+  Schwer(){return R(0,1)?zins(1200*R(1,8),R(1,6),pick([1,2,3,4,5,6,8,9,10]),'Monate'):zins(1800*R(1,5),R(1,6),pick([20,30,40,50,60,90,100,150,200]),'Tage')},
+  Jahre(){const K=1000*R(1,9),p=pick([1,2,3,4,5,10]),j=R(2,3);let k=K;const s=[];for(let i=1;i<=j;i++){const z=k*p/100,r=rund(z),neu=rund(k+r);s.push(`${i}. Jahr, Zinsen: ${n(k)} · ${p} : 100 ${ist(z)} ${n(r)}<br>Neuer Stand: ${n(k)} + ${n(r)} = ${n(neu)}`);k=neu}return{f:`Du legst ${eur(K)} für ${j} Jahre zu ${p} % an und lässt die Zinsen liegen. Wie viel Geld hast du am Ende?`,o:eur(k),chk:{art:'zz',K,p,j,k},w:weg(...s)+`<p>Zinsen insgesamt: ${n(k)} − ${n(K)} = ${n(k-K)}</p>`}}
+ }};
+starte({titel:'Prozent und Zinsen Klasse 7',intro:'Vom einzelnen Prozent bis zum Zinseszins: kurz erklärt, mit Videos und immer neuen Übungsaufgaben samt Lösungsweg. Gerechnet wird mit dem Dreisatz.',themen:[T1,T2,T3,T4,T5,T6]});
+</script>
+</body>
+</html>

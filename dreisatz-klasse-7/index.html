@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Dreisatz Klasse 7">
+<meta property="og:description" content="Proportional, antiproportional und Dreisatz: erklärt, mit Videos und Übungen.">
+<title>Dreisatz Klasse 7</title>
+<link rel="stylesheet" href="../gemeinsam.css">
+</head>
+<body>
+<script src="../gemeinsam.js"></script>
+<script>
+/* Sachen zum Kaufen: [Einzahl, Mehrzahl, kleinster, größter Stückpreis] */
+const WARE=[['Heft','Hefte',1,3],['Brötchen','Brötchen',1,2],['Kinokarte','Kinokarten',7,12],['Pizza','Pizzen',6,11],['Kugel Eis','Kugeln Eis',1,2],['Busfahrkarte','Busfahrkarten',2,4],['Buch','Bücher',8,15]];
+const stk=(x,w)=>`${n(x)} ${x===1?w[0]:w[1]}`;
+/* Arbeit, die sich teilen lässt: [einer, mehrere, was, Zeit (1), Zeit (mehrere)] */
+const ARBEIT=[['Bauarbeiter','Bauarbeiter','für eine Baustelle','Tag','Tage'],['Pumpe','Pumpen','für das Leeren eines Beckens','Stunde','Stunden'],['Maler','Maler','für ein Haus','Tag','Tage'],['Bagger','Bagger','für eine Grube','Tag','Tage'],['Drucker','Drucker','für einen großen Auftrag','Stunde','Stunden']];
+const wer=(x,a)=>`${n(x)} ${x===1?a[0]:a[1]}`, zeit=(x,a)=>`${n(x)} ${x===1?a[3]:a[4]}`;
+
+function prop(a,b,p,w){   // a Stück kosten a*p, gesucht b Stück
+  const ga=rund(a*p),gb=rund(b*p);
+  return{f:`${stk(a,w)} ${a===1?'kostet':'kosten'} ${eur(ga)}. Was ${b===1?'kostet':'kosten'} ${stk(b,w)}?`,o:`${stk(b,w)}: ${eur(gb)}`,chk:{art:'prop',a,ga,b,gb},
+    w:`<p>Mehr Stück kosten mehr Geld. Also proportional: links und rechts immer <b>dasselbe</b> rechnen.</p>${satz([[stk(a,w),eur(ga)],[': '+n(a),': '+n(a)],[stk(1,w),eur(p)],['· '+n(b),'· '+n(b)],[stk(b,w),eur(gb)]],'r')}<p>Nebenrechnung: ${n(ga)} : ${n(a)} = ${n(p)}. Dann ${n(p)} · ${n(b)} = ${n(gb)}.</p>`}}
+function anti(a,b,ges,A){  // a Arbeiter brauchen ges/a Tage, gesucht b Arbeiter
+  const ta=ges/a,tb=ges/b;
+  return{f:`${wer(a,A)} ${a===1?'braucht':'brauchen'} ${A[2]} ${zeit(ta,A)}. Wie lange ${b===1?'braucht':'brauchen'} ${wer(b,A)}, wenn alle gleich schnell arbeiten?`,o:`${wer(b,A)}: ${zeit(tb,A)}`,chk:{art:'anti',a,ga:ta,b,gb:tb},
+    w:`<p>Mehr ${A[1]} brauchen <b>weniger</b> Zeit. Also antiproportional: rechts immer das <b>Gegenteil</b> rechnen.</p>${satz([[wer(a,A),zeit(ta,A)],[': '+n(a),'· '+n(a)],[wer(1,A),zeit(ges,A)],['· '+n(b),': '+n(b)],[wer(b,A),zeit(tb,A)]],'r')}<p>Nebenrechnung: ${n(ta)} · ${n(a)} = ${n(ges)}. Dann ${n(ges)} : ${n(b)} = ${n(tb)}.</p>`}}
+const teiler=x=>Array.from({length:x},(_,i)=>i+1).filter(i=>x%i===0);
+function zwei(L){const a=pick(L);return[a,pick(L.filter(x=>x!==a))]}
+
+/* Tabelle mit einer Lücke an Stelle l (-1: keine Lücke) */
+function tabelle(x,y,kx,ky,l){return `<table class="tab"><tr><th>${kx}</th>${x.map(v=>`<td>${n(v)}</td>`).join('')}</tr><tr><th>${ky}</th>${y.map((v,i)=>`<td${i===l?' class="an"':''}>${i===l?'?':n(v)}</td>`).join('')}</tr></table>`}
+
+const FAELLE=[
+ ['Äpfel (kg) → Preis (€)','p','Doppelt so viele Äpfel kosten doppelt so viel.'],
+ ['Anzahl der Maler → Dauer der Arbeit','a','Doppelt so viele Maler brauchen nur halb so lange.'],
+ ['Alter eines Menschen → Körpergröße','k','Mit 20 ist man nicht doppelt so groß wie mit 10. Es gibt keine feste Regel.'],
+ ['Geschwindigkeit → Fahrzeit für dieselbe Strecke','a','Doppelt so schnell heißt: halb so lange unterwegs.'],
+ ['Getankte Liter → Preis an der Zapfsäule','p','Doppelt so viele Liter kosten doppelt so viel.'],
+ ['Taxi: gefahrene km → Preis mit 4 € Grundgebühr','k','Bei 0 km zahlst du schon 4 €. Deshalb ist der doppelte Weg nicht doppelt so teuer.'],
+ ['Anzahl der Kinder → Kuchen für jedes Kind (ein Kuchen für alle)','a','Doppelt so viele Kinder: Jedes bekommt nur halb so viel.'],
+ ['Anzahl der Stockwerke → Anzahl der Stufen (jedes Stockwerk gleich)','p','Doppelt so viele Stockwerke haben doppelt so viele Stufen.'],
+ ['Anzahl der Personen → Tage, die ein Vorrat reicht','a','Doppelt so viele Personen: Der Vorrat reicht nur halb so lange.'],
+ ['Anzahl der Eier im Topf → Kochzeit','k','Zwei Eier kochen genauso lange wie eins.'],
+ ['Schritte → zurückgelegter Weg (alle Schritte gleich lang)','p','Doppelt so viele Schritte sind der doppelte Weg.'],
+ ['Breite eines Rechtecks → Länge, wenn die Fläche gleich bleiben soll','a','Doppelt so breit heißt: nur noch halb so lang.']];
+const ARTEN={p:'proportional',a:'antiproportional',k:'keins von beiden'};
+
+/* Koordinatenbild mit Linie und einem Punkt */
+function graf(f,xm,ym,xs,ys,kx,ky,px,ab=0){
+  const X=x=>38+x*262/xm,Y=y=>188-y*168/ym;let s='';
+  for(let x=0;x<=xm;x+=xs)s+=`<line x1="${X(x)}" x2="${X(x)}" y1="20" y2="188" stroke="var(--line)"/><text x="${X(x)}" y="206" style="font-size:12px;font-weight:400">${x}</text>`;
+  for(let y=0;y<=ym;y+=ys)s+=`<line x1="38" x2="300" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/>`+(y?`<text x="22" y="${Y(y)+4}" style="font-size:12px;font-weight:400">${y}</text>`:'');
+  let d='';for(let i=0;i<=120;i++){const x=ab+(xm-ab)*i/120,y=f(x);if(y<=ym+1e-9)d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1)}
+  return `<svg viewBox="0 0 312 226" role="img" aria-label="Graph, Punkt bei ${n(px)} und ${n(f(px))}">${s}<path class="neu" d="${d}"/><circle cx="${X(px)}" cy="${Y(f(px))}" r="7" fill="var(--minus)"/><text x="170" y="223" style="font-size:12px">${kx}</text><text x="38" y="13" style="font-size:12px;text-anchor:start">${ky}</text></svg>`}
+
+const T1={name:'Proportionale Zuordnungen',kurz:'Doppelt so viel auf der einen Seite heißt doppelt so viel auf der anderen.',bsp:'1 Eis → 2 €<br>3 Eis → 6 €',
+ bild:`Ein Eis kostet 2 €. Zwei Eis kosten 4 €, drei Eis 6 €. Immer wenn du die Zahl der Eis mit etwas malnimmst, wird auch der Preis damit malgenommen. Lehrer Schmidt nennt das <b>gleichmäßiges Wachstum</b>.<br><br><b>So prüfst du es:</b> Teile immer Preis durch Anzahl. 2 : 1 = 2 und 4 : 2 = 2 und 6 : 3 = 2. Kommt überall dieselbe Zahl heraus, ist die Zuordnung proportional. Diese Zahl heißt <b>Proportionalitätsfaktor</b>.`,
+ video:[['sm0WE8Pk0Co','Proportionale Zuordnung','8:36','Das Eis-Beispiel mit Tabelle und Graph. Genau so wird hier gerechnet.']],
+ sag:'Was ich links mache, mache ich rechts auch. Doppelt wird doppelt, dreifach wird dreifach.',
+ frag:[['Woran erkenne ich den Graphen?','Er ist eine gerade Linie und geht immer durch den Nullpunkt. Null Eis kosten null Euro.'],['Ist jede gerade Linie proportional?','Nein. Geht sie nicht durch den Nullpunkt, ist es nicht proportional. Beispiel Taxi: Die Grundgebühr zahlst du schon bei 0 km.'],['Wie lautet die Vorschrift?','Faktor mal x. Beim Eis für 2 €: x → 2 · x.']],
+ teile:[d=>regler(d,'Zum Ausprobieren: der Eis-Graph','Schieb den Regler und schau, wie der Punkt auf der Linie wandert.',[['Anzahl Eis',0,6,2],['Preis je Eis',1,3,2,1,' €']],(x,p)=>graf(v=>p*v,6,18,1,3,'Anzahl Eis','Preis in €',x)+`<div class="note">${x} · ${p} € = <b>${eur(x*p)}</b>${x?`<br>Prüfen: ${x*p} : ${x} = ${p}. Das ist der Faktor.`:'<br>Null Eis kosten nichts. Deshalb startet die Linie bei null.'}</div>`)],
+ hakt:[['Plus statt mal gerechnet','Von 2 auf 4 Eis sind es 2 mehr, aber der Preis steigt nicht um 2 €. Richtig ist: mal 2 links, mal 2 rechts.'],['Nur „beides wird mehr“ geprüft','Das reicht nicht. Es muss beim Verdoppeln auch genau doppelt so viel werden.']],
+ auf:{
+  Leicht(){const p=R(2,9),x=[1,2,3,R(4,6),R(7,10)],l=R(2,4);return{f:'Die Zuordnung ist proportional. Welche Zahl fehlt?',q:tabelle(x,x.map(v=>v*p),'Anzahl','Preis in €',l),o:`? = ${n(x[l]*p)}`,chk:{art:'prop',a:1,ga:p,b:x[l],gb:x[l]*p},w:weg(`Bei 1 steht ${p}. Das ist der Faktor.`,`Von 1 auf ${x[l]} geht es mit mal ${x[l]}.`,`Unten genauso: ${p} · ${x[l]} = ${p*x[l]}`)}},
+  Schwer(){const p=pick([1.5,2.5,3,4,6,7.5,12]),x=[2,4,5,R(6,9),10*R(1,3)],l=pick([2,3,4]),falsch=R(0,1),i=R(0,4);
+   if(R(0,1)){const y=x.map((v,j)=>v*p+(falsch&&j===i?pick([1,2,-1]):0));return{f:'Ist diese Zuordnung proportional?',q:tabelle(x,y,'x','y',-1),o:falsch?'Nein, nicht proportional':'Ja, proportional',chk:{art:'istprop',x,y,e:!falsch},w:`<p>Überall y durch x teilen:</p>${weg(...x.map((v,j)=>`${n(y[j])} : ${n(v)} ${ist(y[j]/v)} ${n(y[j]/v)}`))}<p>${falsch?'Einmal kommt etwas anderes heraus. Also nicht proportional.':`Überall kommt ${n(p)} heraus. Also proportional, Vorschrift: x → ${n(p)} · x.`}</p>`}}
+   return{f:'Die Zuordnung ist proportional. Welche Zahl fehlt?',q:tabelle(x,x.map(v=>v*p),'x','y',l),o:`? = ${n(x[l]*p)}`,chk:{art:'prop',a:2,ga:2*p,b:x[l],gb:x[l]*p},w:weg(`Faktor suchen: ${n(2*p)} : 2 = ${n(p)}`,`Damit malnehmen: ${n(x[l])} · ${n(p)} = ${n(x[l]*p)}`)}}
+ }};
+
+const T2={name:'Dreisatz (proportional)',kurz:'Erst auf 1 herunter, dann auf die gesuchte Zahl hoch.',bsp:satz([['4 Hefte','12 €'],[': 4',': 4'],['1 Heft','3 €'],['· 7','· 7'],['7 Hefte','21 €']],'r'),
+ bild:'Du weißt, was 4 Hefte kosten, und willst 7 kaufen. Von 4 auf 7 ist schwer. Also gehst du einen Umweg: <b>Was kostet 1 Heft?</b> Wenn du das weißt, kannst du jede Menge ausrechnen.<br><br>Das Zeichen ≙ spricht man „entspricht“. Es sind immer drei Zeilen, daher der Name <b>Drei-Satz</b>.',
+ video:[['ELKsWSoQUjo','Dreisatz, einfach erklärt','9:01','Er zeigt den Dreisatz an Prozenten. Das Schema ist genau dasselbe: Satz 1 aufschreiben, auf 1 herunter, dann hoch.']],
+ sag:'Aufschreiben, was ich weiß. Runter auf 1. Hoch auf das, was ich suche.',
+ frag:[['Muss ich immer über die 1 gehen?','Nein. Von 4 auf 12 Hefte geht es direkt mit mal 3. Über die 1 klappt es aber immer.'],['Wohin schreibe ich das Gesuchte?','Am besten auf die rechte Seite. Wird der Preis gesucht, stehen rechts die Euro.'],['Warum darf ich auf beiden Seiten dasselbe rechnen?','Weil die Zuordnung proportional ist: ein Viertel der Hefte, ein Viertel des Preises.']],
+ teile:[d=>klick(d,'Schritt für Schritt','3 Pizzen kosten 24 €. Was kosten 5 Pizzen?',[`<p><b>1. Aufschreiben, was du weißt.</b> Das Gesuchte (der Preis) steht rechts.</p>${satz([['3 Pizzen','24 €']])}`,`<p><b>2. Runter auf 1.</b> 3 : 3 = 1. Rechts dasselbe: 24 : 3 = 8.</p>${satz([['3 Pizzen','24 €'],[': 3',': 3'],['1 Pizza','8 €']])}`,`<p><b>3. Hoch auf 5.</b> Links mal 5, rechts mal 5: 8 · 5 = 40.</p>${satz([['3 Pizzen','24 €'],[': 3',': 3'],['1 Pizza','8 €'],['· 5','· 5'],['5 Pizzen','40 €']],'r')}`,`<p><b>4. Kurz prüfen.</b> 5 Pizzen sind mehr als 3, also muss es mehr als 24 € sein. 40 € passt.</p><p>Antwort: 5 Pizzen kosten 40 €.</p>`],true)],
+ hakt:[['Seiten vertauscht','Links stehen in allen drei Zeilen Hefte, rechts in allen drei Zeilen Euro. Nie mischen.'],['Links geteilt, rechts malgenommen','Beim proportionalen Dreisatz steht links und rechts immer dasselbe Zeichen und dieselbe Zahl.'],['Antwort vergessen','Bei Textaufgaben gehört ein Antwortsatz mit Einheit dazu.']],
+ auf:{
+  Leicht(){const w=pick(WARE),[a,b]=zwei([2,3,4,5,6,7,8]);return prop(a,b,R(w[2],w[3]),w)},
+  Schwer(){const k=R(0,2);
+   if(k===0){const v=pick([5,6,7,8]),a=pick([200,300,400,500]),b=pick([150,250,350,600,700]),ga=v*a/100,gb=v*b/100;return{f:`Ein Auto verbraucht auf ${a} km ${n(ga)} Liter Benzin. Wie viel braucht es für ${b} km?`,o:`${n(gb)} Liter`,chk:{art:'prop',a,ga,b,gb},w:`<p>Hier ist 100 km ein guter Zwischenschritt. Man muss nicht immer auf die 1.</p>${satz([[a+' km',n(ga)+' l'],[': '+n(a/100),': '+n(a/100)],['100 km',n(v)+' l'],['· '+n(b/100),'· '+n(b/100)],[b+' km',n(gb)+' l']],'r')}<p>Nebenrechnung: ${n(ga)} : ${n(a/100)} = ${n(v)}. Dann ${n(v)} · ${n(b/100)} = ${n(gb)}.</p>`}}
+   if(k===1)return prop(R(6,12),R(13,25),pick([8,12,15,18]),pick([['Trikot','Trikots'],['Eintrittskarte','Eintrittskarten'],['Schulbuch','Schulbücher']]));
+   const p=pick([50,60,75,80,100]),a=R(4,6),b=R(7,15),ga=p*a,gb=p*b;return{f:`Ein Rezept für ${a} Personen braucht ${n(ga)} g Nudeln. Wie viel brauchst du für ${b} Personen?`,o:`${n(gb)} g`,chk:{art:'prop',a,ga,b,gb},w:satz([[a+' Personen',n(ga)+' g'],[': '+a,': '+a],['1 Person',p+' g'],['· '+b,'· '+b],[b+' Personen',n(gb)+' g']],'r')+`<p>Nebenrechnung: ${n(ga)} : ${a} = ${p}. Dann ${p} · ${b} = ${n(gb)}.</p>`}},
+  Komma(){const w=pick([['Brötchen','Brötchen'],['Flasche Wasser','Flaschen Wasser'],['Liter Milch','Liter Milch'],['Stift','Stifte']]),[a,b]=zwei([2,3,4,5,6,8]);return prop(a,b,pick([.45,.6,.75,.8,1.2,1.35,1.5]),w)}
+ }};
+
+const T3={name:'Antiproportionale Zuordnungen',kurz:'Doppelt so viel auf der einen Seite heißt nur halb so viel auf der anderen.',bsp:'12 Bauarbeiter → 4 Tage<br>6 Bauarbeiter → 8 Tage',
+ bild:'12 Bauarbeiter brauchen 4 Tage. Kommen nur 6, dauert es länger: doppelt so lange, also 8 Tage. Das eine wird <b>weniger</b>, das andere <b>mehr</b>. Lehrer Schmidt sagt dazu auch <b>umgekehrt proportional</b>. Es ist dasselbe.<br><br><b>So prüfst du es:</b> Nimm beide Zahlen mal. 12 · 4 = 48 und 6 · 8 = 48. Kommt immer dieselbe Zahl heraus, ist es antiproportional. Die 48 ist die ganze Arbeit: So lange bräuchte einer allein.',
+ video:[['9xVKmBVUGGw','Antiproportionale Zuordnung','3:57','Genau die Aufgabe mit den 12 Bauarbeitern.'],['ISGhREON0T4','Umgekehrt proportionale Zuordnung','5:01','Noch ein Beispiel, mit „je weniger Tage, desto mehr Arbeiter“ als Einstieg.']],
+ sag:'Links geteilt, rechts mal. Links mal, rechts geteilt. Die Zahl bleibt gleich, das Zeichen dreht sich um.',
+ frag:[['Was frage ich mich zuerst?','Was passiert, wenn es doppelt so viele werden? Wird das andere auch doppelt: proportional. Wird es halb so viel: antiproportional.'],['Wie sieht der Graph aus?','Eine Kurve, die erst steil und dann immer flacher fällt. Sie heißt Hyperbel und berührt die Achsen nie.'],['Gilt das in echt auch bei 1000 Bauarbeitern?','Nein, die stehen sich im Weg. In Matheaufgaben gilt: Alle arbeiten gleich schnell und stören sich nicht.']],
+ teile:[d=>regler(d,'Zum Ausprobieren: gleich viel Arbeit','Die Fläche ist die ganze Arbeit. Sie bleibt immer gleich groß.',[['Arbeiter',0,7,3]],i=>{const a=[1,2,3,4,6,8,12,24][i],t=24/a,u=10.8,h=t*5.8;d.querySelector('label b').textContent=a;return `<svg viewBox="0 0 312 168" role="img" aria-label="Rechteck ${a} breit und ${t} hoch"><rect class="wa" x="18" y="${145-h}" width="${a*u}" height="${h}"/><text x="${18+a*u/2}" y="163" style="font-size:13px">${a}</text><text x="${18+a*u+14}" y="${145-h/2+5}" style="font-size:13px">${t}</text></svg><div class="note">${a} Arbeiter ${a===1?'braucht':'brauchen'} <b>${t} ${t===1?'Tag':'Tage'}</b>.<br>Prüfen: ${a} · ${t} = 24</div>`}),
+  d=>regler(d,'So sieht der Graph aus','Beide Zahlen malgenommen ergeben immer 12.',[['x',0,5,2]],i=>{const x=[1,2,3,4,6,12][i];d.querySelector('label b').textContent=x;return graf(v=>12/v,12,12,2,2,'x','y',x,1)+`<div class="note">${x} · ${12/x} = 12</div>`})],
+ hakt:[['Beides in dieselbe Richtung gerechnet','Halb so viele Arbeiter sind nicht in der halben Zeit fertig. Vorher kurz überlegen: Dauert es länger oder kürzer?'],['„Wird weniger“ allein reicht nicht','Das Malnehmen muss immer dasselbe ergeben. Eine Kerze wird auch kürzer, je länger sie brennt, ist aber nicht antiproportional.']],
+ auf:{
+  Leicht(){const g=pick([12,18,20,24,30,36]),x=teiler(g).filter(x=>x<g).slice(0,5),l=R(1,x.length-1);return{f:'Die Zuordnung ist antiproportional. Welche Zahl fehlt?',q:tabelle(x,x.map(v=>g/v),'Arbeiter','Tage',l),o:`? = ${n(g/x[l])}`,chk:{art:'anti',a:1,ga:g,b:x[l],gb:g/x[l]},w:weg(`Einer allein braucht ${g} Tage.`,`Links mal ${x[l]}, also rechts geteilt durch ${x[l]}.`,`${g} : ${x[l]} = ${g/x[l]}`)}},
+  Schwer(){const g=pick([24,36,48,60,72]),x=[2,3,4,6,12],i=R(0,4);
+   if(R(0,1)){const falsch=R(0,1),y=x.map((v,j)=>g/v+(falsch&&j===i?1:0));return{f:'Ist diese Zuordnung antiproportional?',q:tabelle(x,y,'x','y',-1),o:falsch?'Nein, nicht antiproportional':'Ja, antiproportional',chk:{art:'istanti',x,y,e:!falsch},w:`<p>Immer x mal y rechnen:</p>${weg(...x.map((v,j)=>`${v} · ${n(y[j])} = ${n(v*y[j])}`))}<p>${falsch?'Einmal kommt etwas anderes heraus. Also nicht antiproportional.':`Überall kommt ${g} heraus. Also antiproportional.`}</p>`}}
+   const l=R(1,4);return{f:'Die Zuordnung ist antiproportional. Welche Zahl fehlt?',q:tabelle(x,x.map(v=>g/v),'x','y',l),o:`? = ${n(g/x[l])}`,chk:{art:'anti',a:2,ga:g/2,b:x[l],gb:g/x[l]},w:weg(`Feste Zahl suchen: 2 · ${n(g/2)} = ${g}`,`Dann teilen: ${g} : ${x[l]} = ${n(g/x[l])}`)}}
+ }};
+
+const T4={name:'Dreisatz (antiproportional)',kurz:'Wieder über die 1, aber rechts immer das Gegenteil rechnen.',bsp:satz([['6 Arbeiter','8 Tage'],[': 6','· 6'],['1 Arbeiter','48 Tage'],['· 4',': 4'],['4 Arbeiter','12 Tage']],'r'),
+ bild:'6 Arbeiter brauchen 8 Tage. Wie lange brauchen 4? Wieder der Umweg über die 1: <b>Einer allein</b> muss die ganze Arbeit machen, das dauert 6-mal so lange, also 48 Tage. Vier Arbeiter teilen sich diese 48 Tage: 48 : 4 = 12.',
+ video:[['ISGhREON0T4','Umgekehrt proportionale Zuordnung','5:01','Mit Pfeilen: links geteilt, rechts mal. Er rechnet auch den einen Arbeiter allein aus.']],
+ sag:'Einer allein braucht am längsten. Viele teilen sich die Arbeit.',
+ frag:[['Was ist der einzige Unterschied zum normalen Dreisatz?','Rechts steht das umgekehrte Zeichen. Aus geteilt wird mal, aus mal wird geteilt.'],['Wie prüfe ich mein Ergebnis?','Beide Zahlen malnehmen: 6 · 8 = 48 und 4 · 12 = 48. Das muss gleich sein.'],['Geht es auch ohne die 1?','Ja, wenn die Zahlen passen. Von 12 auf 6 Arbeiter: links geteilt durch 2, rechts mal 2.']],
+ teile:[d=>klick(d,'Schritt für Schritt','3 Pumpen leeren ein Becken in 10 Stunden. Wie lange brauchen 5 Pumpen?',[`<p><b>1. Überlegen.</b> Mehr Pumpen, also weniger Zeit. Das ist antiproportional.</p>${satz([['3 Pumpen','10 Stunden']])}`,`<p><b>2. Runter auf 1.</b> Links geteilt durch 3, rechts <b>mal</b> 3: 10 · 3 = 30.</p>${satz([['3 Pumpen','10 Stunden'],[': 3','· 3'],['1 Pumpe','30 Stunden']])}`,`<p><b>3. Hoch auf 5.</b> Links mal 5, rechts <b>geteilt</b> durch 5: 30 : 5 = 6.</p>${satz([['3 Pumpen','10 Stunden'],[': 3','· 3'],['1 Pumpe','30 Stunden'],['· 5',': 5'],['5 Pumpen','6 Stunden']],'r')}`,'<p><b>4. Prüfen.</b> 3 · 10 = 30 und 5 · 6 = 30. Passt.</p><p>Antwort: 5 Pumpen brauchen 6 Stunden.</p>'],true)],
+ hakt:[['Automatisch proportional gerechnet','Das passiert leicht. Erst fragen: Wird es mehr oder weniger? Dann rechnen.'],['Bei „einer allein“ geteilt','Wer allein arbeitet, braucht länger. Die Zeit in der mittleren Zeile muss die größte sein.']],
+ auf:{
+  Leicht(){const g=pick([12,18,20,24,30,36,40]),[a,b]=zwei(teiler(g).filter(x=>x>1&&x<=10));return anti(a,b,g,pick(ARBEIT))},
+  Schwer(){const k=R(0,2);
+   if(k===0){const g=pick([60,72,84,90,96,120]),[a,b]=zwei(teiler(g).filter(x=>x>2&&x<=20));return anti(a,b,g,pick(ARBEIT))}
+   if(k===1){const s=pick([120,180,240,360]),[a,b]=zwei([30,40,60,80,90,120].filter(v=>s%v===0)),ta=s/a,tb=s/b;return{f:`Mit ${a} km/h dauert eine Fahrt ${n(ta)} ${ta===1?'Stunde':'Stunden'}. Wie lange dauert sie mit ${b} km/h?`,o:`${n(tb)} ${tb===1?'Stunde':'Stunden'}`,chk:{art:'anti',a,ga:ta,b,gb:tb},w:`<p>Schneller fahren heißt weniger Zeit. Also antiproportional.</p>${satz([[a+' km/h',n(ta)+' h'],[': '+a,'· '+a],['1 km/h',s+' h'],['· '+b,': '+b],[b+' km/h',n(tb)+' h']],'r')}<p>Nebenrechnung: ${n(ta)} · ${a} = ${s}. Dann ${s} : ${b} = ${n(tb)}.</p>`}}
+   const g=pick([60,80,120,180]),[a,b]=zwei(teiler(g).filter(x=>x>3&&x<=30)),tg=x=>`${n(x)} ${x===1?'Tag':'Tage'}`;return{f:`Ein Vorrat reicht für ${a} Personen ${tg(g/a)}. Wie lange reicht er für ${b} Personen?`,o:tg(g/b),chk:{art:'anti',a,ga:g/a,b,gb:g/b},w:`<p>Mehr Personen, dann reicht er kürzer. Antiproportional.</p>${satz([[a+' Personen',tg(g/a)],[': '+a,'· '+a],['1 Person',tg(g)],['· '+b,': '+b],[b+' Personen',tg(g/b)]],'r')}<p>Nebenrechnung: ${n(g/a)} · ${a} = ${g}. Dann ${g} : ${b} = ${n(g/b)}.</p>`}}
+ }};
+
+const T5={name:'Welcher Dreisatz ist es?',kurz:'Erst entscheiden, dann rechnen: Wird es beim Verdoppeln doppelt oder halb so viel?',bsp:'Was passiert beim Verdoppeln?',
+ bild:`Stell dir vor, die linke Zahl wird <b>doppelt</b> so groß. Was macht die rechte?<table class="regeln umbruch"><tr><th>rechts wird es</th><th>Name</th><th>rechts rechnen</th></tr><tr><td>doppelt</td><td>proportional</td><td>dasselbe</td></tr><tr><td>halb</td><td>antiproportional</td><td>umgekehrt</td></tr><tr><td>anders</td><td>keins von beiden</td><td>kein Dreisatz</td></tr></table>`,
+ video:[['ISGhREON0T4','Umgekehrt proportionale Zuordnung','5:01','Am Ende fasst er den Unterschied zwischen proportional und antiproportional zusammen.']],
+ sag:'Vor dem Rechnen: verdoppeln und überlegen.',
+ frag:[['Was ist, wenn eine Grundgebühr dabei ist?','Dann ist es keins von beiden. Taxi oder Eintritt plus Fahrten: Da klappt der Dreisatz nicht.'],['Gibt es Dinge, die sich gar nicht teilen lassen?','Ja. Zehn Musiker spielen ein Lied nicht schneller als fünf.']],
+ teile:[d=>{d.innerHTML=`<h2>Zum Ausprobieren: Was ist was?</h2><p class="soft">Erst selbst entscheiden, dann antippen.</p>${FAELLE.slice(0,6).map(f=>`<details><summary>${f[0]}</summary><b>${ARTEN[f[1]]}</b>. ${f[2]}</details>`).join('')}`}],
+ hakt:[['Auf Wörter wie „mehr“ verlassen','Nicht das Wort zählt, sondern was beim Verdoppeln passiert.'],['Immer gleich losgerechnet','Ein falsch gewählter Dreisatz liefert auch eine Zahl. Deshalb am Ende prüfen: Kann das stimmen?']],
+ auf:{
+  Leicht(){const f=pick(FAELLE);return{f:'Proportional, antiproportional oder keins von beiden?',q:f[0],o:ARTEN[f[1]],chk:{art:'text'},w:`<p>${f[2]}</p>`}},
+  Schwer(){return R(0,1)?T2.auf.Schwer():T4.auf.Schwer()}
+ }};
+starte({titel:'Dreisatz Klasse 7',intro:'Proportionale und antiproportionale Zuordnungen: kurz erklärt, mit Videos und immer neuen Übungsaufgaben samt Lösungsweg. Allein, zu zweit oder mit den Eltern.',themen:[T1,T2,T3,T4,T5]});
+</script>
+</body>
+</html>

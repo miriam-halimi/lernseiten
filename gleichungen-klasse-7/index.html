@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Terme und Gleichungen Klasse 7">
+<meta property="og:description" content="Terme, Klammern, Gleichungen und Ungleichungen: erklärt, mit Videos und Übungen.">
+<title>Terme und Gleichungen Klasse 7</title>
+<link rel="stylesheet" href="../gemeinsam.css">
+</head>
+<body>
+<script src="../gemeinsam.js"></script>
+<script>
+const A=Math.abs, vz=()=>pick([1,-1]);
+const kl=x=>x<0?`(${n(x)})`:n(x);                                    // negative Zahl in Klammern
+const gl=(a,v)=>v&&A(a)===1?v:n(A(a))+v;                              // Betrag mit Variable: x, 3x, 5
+/* Summe schreiben: su([3,'x'],[-5,'']) ergibt 3x − 5 */
+const su=(...t)=>t.filter(p=>p[0]).map((p,i)=>(p[0]<0?(i?' − ':'−'):(i?' + ':''))+gl(p[0],p[1])).join('')||'0';
+const weg1=(a,v='')=>`| ${a>0?'−':'+'} ${gl(a,v)}`;                   // Gegenteil von +a oder −a
+const durch=a=>`| : ${kl(a)}`;
+
+/* ax + b = cx + d, Lösung Schritt für Schritt */
+function zeilen(a,b,c,d){
+  const z=[];
+  if(c){z.push([su([a,'x'],[b,'']),su([c,'x'],[d,'']),weg1(c,'x')]);a-=c;c=0}
+  if(b){z.push([su([a,'x'],[b,'']),n(d),weg1(b)]);d-=b;b=0}
+  if(a!==1){z.push([su([a,'x']),n(d),durch(a)]);d/=a;a=1}
+  z.push(['x',n(d)]);return z}
+const probe=(a,b,c,d,x)=>`<p><b>Probe:</b> ${n(x)} für x einsetzen.<br>Links: ${a===1?'':n(a)+' · '}${a===1?n(x):kl(x)}${b?(b<0?' − ':' + ')+n(A(b)):''}${a===1&&!b?'':' = '+n(a*x+b)}<br>Rechts: ${c?`${c===1?n(x):n(c)+' · '+kl(x)}${d?(d<0?' − ':' + ')+n(A(d)):''}${c===1&&!d?'':' = '+n(c*x+d)}`:n(d)}</p>`;
+const loese=(a,b,c,d,x,vor='')=>({f:'Löse die Gleichung.',q:`${su([a,'x'],[b,''])} = ${su([c,'x'],[d,''])}`,o:`x = ${n(x)}`,chk:{art:'gl',a,b,c,d,x},w:vor+glg(zeilen(a,b,c,d))+probe(a,b,c,d,x)});
+
+/* Waage: l und r = [Anzahl x, Anzahl Einer] */
+function waage(l,r){
+  const seite=(m,x0)=>{let s='';const g=[...Array(m[0]).fill('x'),...Array(m[1]).fill('1')];g.forEach((t,i)=>{const sp=i%6,ze=Math.floor(i/6),x=x0+sp*22,y=66-ze*23;s+=t==='x'?`<rect class="wa" x="${x}" y="${y}" width="20" height="20" rx="3"/><text x="${x+10}" y="${y+15}" style="font-size:14px">x</text>`:`<circle class="wb" cx="${x+10}" cy="${y+10}" r="9"/><text x="${x+10}" y="${y+14}" style="font-size:12px">1</text>`});return s};
+  return `<svg viewBox="0 0 312 132" role="img" aria-label="Waage im Gleichgewicht">${seite(l,10)}${seite(r,170)}<path class="lin" d="M8 89H144M168 89H304M76 89V99H236V89M156 99V124M126 124H186"/></svg>`}
+
+const T1={name:'Variablen und Terme',kurz:'Ein Buchstabe hält den Platz frei für eine Zahl.',bsp:'2 · x + 3 mit x = 4:<br>2 · 4 + 3 = 11',
+ bild:'Ein Eis kostet 2 €, die Fahrkarte 3 €. Wie viel zahlst du? Kommt darauf an, wie viele Eis du nimmst. Diese Zahl kennst du noch nicht, also schreibst du <b>x</b>: 2 · x + 3. Das ist ein <b>Term</b>, ein Rechenausdruck. Das x heißt <b>Variable</b>.<br><br>Nimmst du 4 Eis, setzt du 4 für x ein: 2 · 4 + 3 = 11 €. Das Malzeichen vor dem Buchstaben lässt man weg: 2x heißt 2 · x.',
+ video:[['HIfIpLay8BM','Terme: Was ist das? Das Basiswissen','10:02','Für alle, die das Thema zum ersten Mal machen.']],
+ sag:'Das x ist ein Platzhalter. Zahl rein, ausrechnen.',
+ frag:[['Hat ein Term ein Gleichheitszeichen?','Nein. Mit Gleichheitszeichen und zwei Seiten heißt es Gleichung.'],['Was bedeutet x ohne Zahl davor?','Ein x, also 1 · x. Die 1 schreibt man nicht.'],['Was bedeutet x²?','x mal x. Für x = 3 ist das 3 · 3 = 9, nicht 3 · 2.']],
+ teile:[d=>regler(d,'Zum Ausprobieren: x einsetzen','Jeder blaue Beutel enthält gleich viele Kugeln, nämlich x. Drei Kugeln liegen daneben.',[['x',0,6,4]],x=>{const bx=(i,k)=>{let s=`<rect class="wa" x="${14+i*106}" y="10" width="94" height="72" rx="10"/>`;for(let j=0;j<k;j++)s+=`<circle class="wb" cx="${34+i*106+j%3*27}" cy="${32+Math.floor(j/3)*27}" r="9"/>`;return s};return `<svg viewBox="0 0 312 110" role="img" aria-label="Zwei Beutel mit je ${x} Kugeln und drei einzelne">${bx(0,x)}${bx(1,x)}${[0,1,2].map(i=>`<circle class="wb" cx="${236+i*26}" cy="46" r="9"/>`).join('')}<text x="61" y="102">x</text><text x="114" y="102">+</text><text x="167" y="102">x</text><text x="214" y="102">+</text><text x="262" y="102">3</text></svg><div class="note">2x + 3 = 2 · ${x} + 3 = <b>${2*x+3}</b></div>`})],
+ hakt:[['2x mit x = 4 als 24 gelesen','Zwischen 2 und x steht ein unsichtbares Malzeichen. Also 2 · 4 = 8.'],['Plus vor Mal gerechnet','Bei 3 + 2x kommt erst das Mal dran. Für x = 4: 3 + 8 = 11, nicht 5 · 4.'],['Minuszahl ohne Klammer eingesetzt','Für x = −3 schreibst du 2 · (−3). Sonst stehen zwei Zeichen nebeneinander.']],
+ auf:{
+  Leicht(){const a=R(2,9),b=R(1,12)*vz(),x=R(2,9);return{f:`Setze x = ${x} ein und rechne aus.`,q:su([a,'x'],[b,'']),o:n(a*x+b),chk:{art:'wert',v:a*x+b,t:`${a}*${x}+(${b})`},w:weg(`Einsetzen: ${a} · ${x} ${b<0?'−':'+'} ${A(b)}`,`Erst mal: ${a} · ${x} = ${a*x}`,`Dann: ${n(a*x)} ${b<0?'−':'+'} ${A(b)} = ${n(a*x+b)}`)}},
+  Schwer(){if(R(0,1)){const a=R(2,6),b=R(1,9),x=-R(1,9);return{f:`Setze x = ${n(x)} ein und rechne aus.`,q:`${a} · (x + ${b})`,o:n(a*(x+b)),chk:{art:'wert',v:a*(x+b),t:`${a}*(${x}+${b})`},w:weg(`Einsetzen: ${a} · (${n(x)} + ${b})`,`Klammer zuerst: ${n(x)} + ${b} = ${n(x+b)}`,`Dann: ${a} · ${kl(x+b)} = ${n(a*(x+b))}`)}}
+   const a=R(2,5),b=R(2,9)*vz(),x=R(2,6)*vz();return{f:`Setze x = ${n(x)} ein und rechne aus.`,q:`${a}x² ${b<0?'−':'+'} ${A(b)}`,o:n(a*x*x+b),chk:{art:'wert',v:a*x*x+b,t:`${a}*(${x})*(${x})+(${b})`},w:weg(`x² heißt x mal x: ${kl(x)} · ${kl(x)} = ${x*x}`,`Mal ${a}: ${a} · ${x*x} = ${a*x*x}`,`Dann: ${a*x*x} ${b<0?'−':'+'} ${A(b)} = ${n(a*x*x+b)}`)}},
+  Text(){const [t,e,g]=pick([['Im Freibad kostet der Eintritt {g} € und jedes Eis {e} €. Du isst x Eis.','Eis',''],['Eine Taxifahrt kostet {g} € Grundgebühr und {e} € für jeden Kilometer. Du fährst x km.','km',''],['Du hast {g} € gespart und legst jede Woche {e} € dazu. Es vergehen x Wochen.','Wochen','']]),a=R(2,5),b=R(4,20),x=R(3,9);return{f:t.replace('{g}',b).replace('{e}',a)+` Schreibe einen Term und berechne ihn für x = ${x}.`,o:`${a}x + ${b}, also ${eur(a*x+b)}`,chk:{art:'wert',v:a*x+b,t:`${a}*${x}+${b}`},w:weg(`Für jedes Mal ${a} €: ${a} · x, kurz ${a}x`,`Einmalig: ${b} €`,`Term: ${a}x + ${b}`,`Einsetzen: ${a} · ${x} + ${b} = ${a*x+b}`)}}
+ }};
+
+const T2={name:'Terme zusammenfassen',kurz:'Nur gleiche Sorten darf man zusammenzählen.',bsp:'2x + 3y + 4x + 7y = 6x + 10y',
+ bild:'Zwei Äpfel und drei Birnen und vier Äpfel sind sechs Äpfel und drei Birnen. Äpfel und Birnen bleiben getrennt. Genauso x und y: 2x + 4x = 6x, aber 2x + 3y kann man nicht weiter zusammenfassen.<br><br><b>Beim Malnehmen ist es anders:</b> Da darf alles zusammen. Erst die Zahlen, dann die Buchstaben: 3x · 4y = 12xy.',
+ video:[['_vN7NXvQbKE','Terme vereinfachen und zusammenfassen','4:35','Plus und Minus mit x und y.'],['hEp3-Yp9wQo','Terme zusammenfassen: multiplizieren','7:14','Was beim Malnehmen anders ist.']],
+ sag:'Plus und Minus: nur gleiche Sorten. Mal: erst die Zahlen, dann die Buchstaben.',
+ frag:[['Was ist mit x und x²?','Verschiedene Sorten. 3x + 2x² bleibt so stehen.'],['Was gehört zum x?','Das Zeichen davor. Beim Umsortieren zieht es mit um, wie bei den negativen Zahlen.'],['Warum ist x · x nicht 2x?','2x ist x + x. Aber x · x ist x². Für x = 5: 5 + 5 = 10, aber 5 · 5 = 25.']],
+ teile:[d=>klick(d,'Schritt für Schritt','Fasse zusammen: 10x − 17y + 3x + 10y',['<div class="calc">10x − 17y + 3x + 10y</div><p>Such die Sorten. Das Zeichen davor gehört immer dazu.</p>','<div class="calc"><span class="p">10x</span> <span class="m">− 17y</span> <span class="p">+ 3x</span> <span class="m">+ 10y</span></div><p>Blau sind die x, orange die y.</p>','<div class="calc"><span class="p">10x + 3x</span> <span class="m">− 17y + 10y</span></div><p>Sortieren: erst alle x, dann alle y.</p>','<div class="calc"><span class="p">13x</span> <span class="m">− 7y</span></div><p>10 + 3 = 13 und −17 + 10 = −7. Fertig, weiter geht es nicht.</p>'],true)],
+ hakt:[['5x + 3 als 8x geschrieben','Die 3 hat kein x. Verschiedene Sorten bleiben getrennt.'],['Das Minus verloren','Unterstreiche immer das Zeichen mit. Dann geht beim Sortieren nichts verloren.'],['3x · 4x = 12x','Auch die Buchstaben werden malgenommen: 12x².']],
+ auf:{
+  Leicht(){if(R(0,2)===0){const a=R(2,9),b=R(2,9);return{f:'Fasse zusammen.',q:`${a}x · ${b}`,o:`${a*b}x`,chk:{art:'term',q:`${a}*x*${b}`,e:`${a*b}*x`},w:weg(`Erst die Zahlen: ${a} · ${b} = ${a*b}`,`Dann das x dahinter: ${a*b}x`)}}
+   const a=R(2,9),b=R(2,9),c=R(1,9),d=R(1,9);return{f:'Fasse zusammen.',q:su([a,'x'],[b,'y'],[c,'x'],[d,'y']),o:su([a+c,'x'],[b+d,'y']),chk:{art:'term',q:`${a}*x+${b}*y+${c}*x+${d}*y`,e:`${a+c}*x+${b+d}*y`},w:weg(`Alle x: ${a} + ${c} = ${a+c}`,`Alle y: ${b} + ${d} = ${b+d}`,`Zusammen: ${su([a+c,'x'],[b+d,'y'])}`)}},
+  Schwer(){const k=R(0,2);
+   if(k===0){const a=R(2,9)*vz(),b=R(2,9),[u,v]=pick([['x','y'],['x','x'],['a','b'],['a','a']]);return{f:'Fasse zusammen.',q:`${su([a,u])} · ${b}${v}`,o:`${n(a*b)}${u===v?u+'²':u+v}`,chk:{art:'term',q:`${a}*${u}*${b}*${v}`,e:`${a*b}*${u}*${v}`},w:weg(`Erst die Zahlen: ${n(a)} · ${b} = ${n(a*b)}`,`Dann die Buchstaben: ${u} · ${v} = ${u===v?u+'²':u+v}`)}}
+   if(k===1){const a=R(2,9),b=R(2,6),c=R(2,6),d=R(2,9);return{f:'Fasse zusammen. Achtung: Punkt vor Strich.',q:`${b} · ${c}x + ${d} · ${a}x`,o:`${b*c+d*a}x`,chk:{art:'term',q:`${b}*${c}*x+${d}*${a}*x`,e:`${b*c+d*a}*x`},w:weg(`Erst mal: ${b} · ${c}x wird ${b*c}x`,`Und ${d} · ${a}x wird ${d*a}x`,`Dann plus: ${b*c} + ${d*a} = ${b*c+d*a}, also ${b*c+d*a}x`)}}
+   const a=R(2,12)*vz(),b=R(2,12)*vz(),c=R(2,12)*vz(),d=R(2,12)*vz(),s=(x,y)=>`${n(x)} ${y<0?'−':'+'} ${A(y)} = ${n(x+y)}`;return{f:'Fasse zusammen.',q:su([a,'x'],[b,'y'],[c,'x'],[d,'y']),o:su([a+c,'x'],[b+d,'y']),chk:{art:'term',q:`${a}*x+(${b})*y+(${c})*x+(${d})*y`,e:`${a+c}*x+(${b+d})*y`},w:weg(`Alle x: ${s(a,c)}`,`Alle y: ${s(b,d)}`,`Zusammen: ${su([a+c,'x'],[b+d,'y'])}`)+(a+c&&b+d?'':'<p>Null x oder null y schreibt man nicht hin.</p>')}}
+ }};
+
+const T3={name:'Klammern',kurz:'Plus davor: Klammer weglassen. Minus davor: alle Zeichen umdrehen. Mal davor: jeden malnehmen.',bsp:'8 − (x + 3) = 8 − x − 3<br>4 · (x + 3) = 4x + 12',
+ bild:`Es gibt drei Fälle:<table class="regeln umbruch"><tr><th>Vor der Klammer</th><th>Was passiert?</th><th>Beispiel</th></tr><tr><td>Plus</td><td>Klammer einfach weglassen</td><td><span style="white-space:nowrap">5 + (x − 2)</span><br><span style="white-space:nowrap">= 5 + x − 2</span></td></tr><tr><td>Minus</td><td>Jedes Zeichen in der Klammer dreht sich um</td><td><span style="white-space:nowrap">5 − (x − 2)</span><br><span style="white-space:nowrap">= 5 − x + 2</span></td></tr><tr><td>Mal</td><td>Die Zahl wird mit jedem Teil malgenommen</td><td><span style="white-space:nowrap">5 · (x − 2)</span><br><span style="white-space:nowrap">= 5x − 10</span></td></tr></table>Der dritte Fall heißt <b>Distributivgesetz</b>.<br><br>Warum dreht sich beim Minus alles um? Du hast 20 € und sollst „8 € und 3 €“ abgeben. Dann gehen <b>beide</b> Beträge weg: 20 − (8 + 3) = 20 − 8 − 3.`,
+ video:[['u9rkG1MPlvQ','Terme mit Klammern auflösen (Plus und Minus)','4:44','Plusklammer und Minusklammer.'],['H8kah0htP2Q','Gleichungen mit Klammern','6:30','Dasselbe und dazu das Malnehmen. Der letzte Teil mit zwei Klammern kommt erst später dran.']],
+ sag:'Minus vor der Klammer dreht alle Zeichen um. Mal vor der Klammer trifft jeden.',
+ frag:[['Was ist, wenn in der Klammer vorn kein Zeichen steht?','Dann denk dir ein Plus. Aus − (x + 3) wird − x − 3.'],['Was ist Ausklammern?','Der Rückweg: 4x + 12 = 4 · (x + 3). Du suchst eine Zahl, die in allen Teilen steckt, und ziehst sie vor.'],['Darf ich das Malzeichen vor der Klammer weglassen?','Ja. 4(x + 3) heißt 4 · (x + 3).']],
+ teile:[d=>regler(d,'Zum Ausprobieren: warum jeder drankommt','Die Fläche ist Höhe mal Breite. Einmal am Stück, einmal in zwei Teilen.',[['Höhe',1,5,4],['x',1,8,5]],(h,x)=>`<svg viewBox="0 0 312 130" role="img" aria-label="Rechteck aus zwei Teilen"><rect class="wa" x="30" y="4" width="${x*22}" height="${h*21}"/><rect class="wc" x="${30+x*22}" y="4" width="66" height="${h*21}"/><text x="15" y="${9+h*10.5}" style="font-size:14px">${h}</text><text x="${30+x*11}" y="${h*21+20}" style="font-size:14px">x = ${x}</text><text x="${63+x*22}" y="${h*21+20}" style="font-size:14px">3</text><text x="${30+x*11}" y="${9+h*10.5}" style="font-size:14px">${h*x}</text><text x="${63+x*22}" y="${9+h*10.5}" style="font-size:14px">${h*3}</text></svg><div class="note"><b>Am Stück:</b> ${h} · (${x} + 3) = ${h*(x+3)}<br><b>In Teilen:</b> ${h} · ${x} + ${h} · 3 = ${h*(x+3)}<br>Allgemein: ${h===1?'':h+' · '}(x + 3) = ${su([h,'x'],[h*3,''])}</div>`)],
+ hakt:[['Nur das erste Zeichen umgedreht','5 − (x − 2) ist 5 − x + 2. Auch das zweite Zeichen dreht sich um.'],['Nur den ersten Teil malgenommen','4 · (x + 3) ist nicht 4x + 3. Auch die 3 wird mit 4 malgenommen.']],
+ auf:{
+  Leicht(){const b=R(2,9)*vz();if(R(0,1)){const a=R(2,9);return{f:'Löse die Klammer auf.',q:`${a} · (${su([1,'x'],[b,''])})`,o:su([a,'x'],[a*b,'']),chk:{art:'term',q:`${a}*(x+(${b}))`,e:`${a}*x+(${a*b})`},w:weg(`${a} mal x ist ${a}x`,`${a} · ${kl(b)} = ${n(a*b)}`,`Zusammen: ${su([a,'x'],[a*b,''])}`)}}
+   const a=R(5,20);return{f:'Löse die Klammer auf und fasse zusammen.',q:`${a} − (${su([1,'x'],[b,''])})`,o:su([a-b,''],[-1,'x']),chk:{art:'term',q:`${a}-(x+(${b}))`,e:`${a-b}-x`},w:weg(`Minus vor der Klammer, alle Zeichen drehen: ${a} − x ${b<0?'+':'−'} ${A(b)}`,`Zahlen zusammen: ${a} ${b<0?'+':'−'} ${A(b)} = ${n(a-b)}`,`Ergebnis: ${su([a-b,''],[-1,'x'])}`)}},
+  Schwer(){const k=R(0,2);
+   if(k===0){const a=-R(2,9),c=R(2,5),b=R(2,9)*vz();return{f:'Löse die Klammer auf.',q:`${n(a)} · (${su([c,'x'],[b,''])})`,o:su([a*c,'x'],[a*b,'']),chk:{art:'term',q:`${a}*(${c}*x+(${b}))`,e:`${a*c}*x+(${a*b})`},w:weg(`${n(a)} · ${c} = ${n(a*c)}, also ${n(a*c)}x`,`${n(a)} · ${kl(b)} = ${n(a*b)}`,`Zusammen: ${su([a*c,'x'],[a*b,''])}`)}}
+   if(k===1){const g=pick([2,3,4,5,6,7]),[p,q]=pick([[1,2],[2,3],[1,4],[3,2],[2,5],[3,5],[4,3]]),s=vz();return{f:'Klammere eine möglichst große Zahl aus.',q:su([g*p,'x'],[s*g*q,'']),o:`${g} · (${su([p,'x'],[s*q,''])})`,chk:{art:'term',q:`${g*p}*x+(${s*g*q})`,e:`${g}*(${p}*x+(${s*q}))`},w:weg(`Welche Zahl steckt in ${g*p} und in ${g*q}? Die ${g}.`,`${g*p} : ${g} = ${p} und ${g*q} : ${g} = ${q}`,`Also: ${g} · (${su([p,'x'],[s*q,''])})`)}}
+   const a=R(5,12),b=R(2,4),c=R(2,9)*vz();return{f:'Löse die Klammer auf und fasse zusammen.',q:`${a}x − (${su([b,'x'],[c,''])})`,o:su([a-b,'x'],[-c,'']),chk:{art:'term',q:`${a}*x-(${b}*x+(${c}))`,e:`${a-b}*x+(${-c})`},w:weg(`Alle Zeichen in der Klammer drehen: ${a}x − ${b}x ${c<0?'+':'−'} ${A(c)}`,`Die x zusammen: ${a} − ${b} = ${a-b}`,`Ergebnis: ${su([a-b,'x'],[-c,''])}`)}}
+ }};
+
+const T4={name:'Gleichungen lösen',kurz:'Auf beiden Seiten immer dasselbe tun, bis x allein steht.',bsp:glg([['2x + 6','20','| − 6'],['2x','14','| : 2'],['x','7']]),
+ bild:'Eine Gleichung ist wie eine <b>Waage im Gleichgewicht</b>. Links und rechts ist gleich viel. Nimmst du links 6 weg, musst du auch rechts 6 wegnehmen, sonst kippt sie.<br><br>Du willst, dass x allein steht. Also machst du alles rückgängig, was bei x steht: Aus plus wird minus, aus mal wird geteilt. Hinter dem Strich notierst du, was du gerade tust. Jeder Schritt heißt <b>Äquivalenzumformung</b>: Es sieht anders aus, hat aber dieselbe Lösung.',
+ video:[['isudBsbEAhQ','x ausrechnen, einfache Gleichungen lösen','8:28','Mit der Waage und genau diesem Beispiel: 2x + 6 = 20.'],['G5XxS2OFsJU','Äquivalenzumformung','6:17','Was das schwierige Wort und das Zeichen ⇔ bedeuten, mit Probe.']],
+ sag:'Das Gegenteil machen, und zwar auf beiden Seiten.',
+ frag:[['Was kommt zuerst weg, die Zahl mit Plus oder die mit Mal?','Zuerst plus oder minus, zum Schluss geteilt. 2x + 6 = 20: erst − 6, dann : 2.'],['Wie prüfe ich das?','Mit der Probe: Die Lösung für x einsetzen. 2 · 7 + 6 = 20. Stimmt.'],['Was ist die Lösungsmenge?','So schreibt man die Lösung in der Schule auch auf: L = {7}. In der Klammer stehen alle Zahlen, die passen.'],['Darf x negativ sein?','Ja. 2x + 12 = 10 ergibt 2x = −2, also x = −1.']],
+ teile:[d=>klick(d,'Zum Ausprobieren: die Waage','Löse 2x + 3 = 9.',[waage([2,3],[0,9])+'<div class="note">2x + 3 = 9. Links liegen zwei gleiche Kästchen und drei Kugeln, rechts neun Kugeln.</div>',waage([2,0],[0,6])+'<div class="note"><b>| − 3</b>, auf beiden Seiten drei Kugeln weg: 2x = 6</div>',waage([1,0],[0,3])+'<div class="note"><b>| : 2</b>, auf beiden Seiten die Hälfte: x = 3. In jedem Kästchen stecken drei.</div>'],true)],
+ hakt:[['Nur auf einer Seite gerechnet','Was hinter dem Strich steht, gilt für links und rechts.'],['Falsches Gegenteil','Steht 2x da, gehört die 2 mit mal dazu. Also geteilt durch 2, nicht minus 2.'],['Durch eine Minuszahl geteilt, Zeichen vergessen','−3x = 12 geteilt durch −3 ergibt x = −4.']],
+ auf:{
+  Leicht(){const x=R(2,15);if(R(0,1)){const b=R(2,20)*vz();return loese(1,b,0,x+b,x)}const a=R(2,9);return loese(a,0,0,a*x,x)},
+  Schwer(){const a=pick([2,3,4,5,6,7,8,-2,-3,-4,-5]),x=R(2,9)*pick([1,1,-1]),b=R(1,20)*vz();return loese(a,b,0,a*x+b,x)},
+  Komma(){const a=pick([2,4,5]),x=pick([.5,1.5,2.5,3.5,4.5]),b=R(1,9)*vz();return loese(a,b,0,a*x+b,x)}
+ }};
+
+const T5={name:'x auf beiden Seiten',kurz:'Erst alle x auf eine Seite, dann alle Zahlen auf die andere.',bsp:glg([['5x + 2','3x + 10','| − 3x'],['2x + 2','10','| − 2'],['2x','8','| : 2'],['x','4']]),
+ bild:'Auf beiden Seiten der Waage liegen Kästchen. Nimm auf beiden Seiten gleich viele Kästchen weg, bis nur noch auf einer Seite welche liegen. Danach geht es weiter wie gewohnt.<br><br>Stehen Klammern da, löst du sie zuerst auf.<br><br><b>Zwei Sonderfälle:</b> Manchmal fallen alle x weg. Bleibt etwas Falsches übrig (3 = 5), gibt es <b>keine Lösung</b>. Bleibt etwas Wahres übrig (3 = 3), passt <b>jede Zahl</b>.',
+ video:[['H8kah0htP2Q','Gleichungen mit Klammern','6:30','So löst man die Klammern auf, bevor es losgeht.'],['G5XxS2OFsJU','Äquivalenzumformung','6:17','Auf beiden Seiten dasselbe tun, mit Probe.']],ohne:'Ein eigenes Video nur zu „x auf beiden Seiten“ habe ich bei ihm nicht gefunden.',
+ sag:'Klammern weg. Sortieren: x nach links, Zahlen nach rechts. Teilen.',
+ frag:[['Muss x links stehen?','Nein. 4 = x ist dasselbe wie x = 4.'],['Welche x nehme ich weg?','Am besten die kleinere Anzahl. Dann bleibt vor dem x ein Plus.'],['Wie schreibe ich „keine Lösung“?','L = { }, das ist eine leere Menge.']],
+ teile:[d=>klick(d,'Zum Ausprobieren: die Waage','Löse 3x + 1 = x + 7.',[waage([3,1],[1,7])+'<div class="note">3x + 1 = x + 7</div>',waage([2,1],[0,7])+'<div class="note"><b>| − x</b>, auf beiden Seiten ein Kästchen weg: 2x + 1 = 7</div>',waage([2,0],[0,6])+'<div class="note"><b>| − 1</b>: 2x = 6</div>',waage([1,0],[0,3])+'<div class="note"><b>| : 2</b>: x = 3</div>'],true),
+  d=>wahl(d,{'eine Lösung':e=>e.innerHTML=glg([['3x + 1','x + 7','| − x'],['2x + 1','7','| − 1'],['2x','6','| : 2'],['x','3']])+'<div class="note">Der Normalfall: L = {3}</div>','keine':e=>e.innerHTML=glg([['2x + 5','2x + 3','| − 2x'],['5','3']])+'<div class="note">5 ist nicht 3, egal was x ist. L = { }</div>','alle Zahlen':e=>e.innerHTML=glg([['2x + 3','2x + 3','| − 2x'],['3','3']])+'<div class="note">Das stimmt immer. Jede Zahl passt für x.</div>'})],
+ hakt:[['x und Zahl in einem Schritt weggenommen','Immer nur eins nach dem anderen. Das ist länger, aber sicherer.'],['„x = 0“ mit „keine Lösung“ verwechselt','x = 0 ist eine ganz normale Lösung. Keine Lösung heißt: Es bleibt ein falscher Satz wie 5 = 3.']],
+ auf:{
+  Leicht(){const c=R(1,5),a=c+R(2,5),x=R(1,9),b=R(1,12);return loese(a,b,c,(a-c)*x+b,x)},
+  Schwer(){const a=R(3,6),e=R(1,6)*vz(),c=R(1,a-2),x=R(1,9)*pick([1,1,-1]),b=a*e,d=a*x+b-c*x;return{f:'Löse die Gleichung.',q:`${a} · (${su([1,'x'],[e,''])}) = ${su([c,'x'],[d,''])}`,o:`x = ${n(x)}`,chk:{art:'gl',a,b,c,d,x},w:`<p>Erst die Klammer auflösen: ${a} · x ist ${a}x und ${a} · ${kl(e)} = ${n(b)}.</p>`+glg(zeilen(a,b,c,d))+probe(a,b,c,d,x)}},
+  Sonderfall(){const a=R(2,9),b=R(1,12),k=R(0,2);if(k===2){const c=R(1,a-1),x=0;return loese(a,b,c,b,x,'<p>Hier kommt x = 0 heraus. Das ist eine echte Lösung.</p>')}const d=k?b:b+R(1,6);return{f:'Löse die Gleichung. Wie viele Lösungen gibt es?',q:`${a}x + ${b} = ${a}x + ${d}`,o:k?'Jede Zahl passt':'Keine Lösung, L = { }',chk:{art:'sonder',a,b,c:a,d,k},w:glg([[`${a}x + ${b}`,`${a}x + ${d}`,`| − ${a}x`],[b,d]])+`<p>${k?`${b} ist gleich ${d}. Das stimmt immer, egal welche Zahl x ist.`:`${b} ist nicht gleich ${d}. Das stimmt nie, egal welche Zahl x ist.`}</p>`}}
+ }};
+
+const NAMEN=['Mia','Ben','Lena','Tom','Emma','Paul'];
+const T6={name:'Textaufgaben mit Gleichungen',kurz:'Das Gesuchte heißt x. Dann den Text Satz für Satz übersetzen.',bsp:'„Das Dreifache einer Zahl plus 4 ist 19.“<br>3x + 4 = 19',
+ bild:`Übersetze den Text in Mathesprache:<table class="regeln umbruch"><tr><th>Im Text</th><th>In der Gleichung</th></tr><tr><td>eine gesuchte Zahl</td><td>x</td></tr><tr><td>das Dreifache davon</td><td>3x</td></tr><tr><td>5 mehr als x</td><td>x + 5</td></tr><tr><td>5 weniger als x</td><td>x − 5</td></tr><tr><td>die Hälfte davon</td><td>x : 2</td></tr><tr><td>ist, ergibt, zusammen sind</td><td>=</td></tr></table>`,
+ video:[['isudBsbEAhQ','x ausrechnen, einfache Gleichungen lösen','8:28','Wenn die Gleichung steht, löst du sie genau so.']],ohne:'Ein Video zum Aufstellen von Gleichungen aus Texten habe ich bei ihm nicht gefunden.',
+ sag:'Was ist gesucht? Das nenne ich x.',
+ frag:[['Was nenne ich x, wenn zwei Dinge gesucht sind?','Das Kleinere oder das, von dem im Text die Rede ist. Das andere schreibst du mit x: Ist Ben 4 Jahre älter als Mia, dann ist Mia x und Ben x + 4.'],['Wie prüfe ich das?','Nicht in der Gleichung, sondern im Text. So fällt auch auf, wenn die Gleichung selbst falsch war.']],
+ teile:[d=>klick(d,'Schritt für Schritt','Ben ist 4 Jahre älter als Mia. Zusammen sind sie 28 Jahre alt. Wie alt sind beide?',['<p><b>1. Was ist gesucht?</b> Zwei Alter. Mia ist x Jahre alt.</p>','<p><b>2. Das andere mit x schreiben.</b> Ben ist 4 Jahre älter: x + 4.</p>','<p><b>3. Den Satz mit „zusammen“ übersetzen:</b></p><div class="calc">x + x + 4 = 28</div>',`<p><b>4. Lösen.</b> x + x ist 2x.</p>${glg([['2x + 4','28','| − 4'],['2x','24','| : 2'],['x','12']])}`,'<p><b>5. Antwort und Probe am Text.</b> Mia ist 12, Ben ist 16. Zusammen 28, und Ben ist 4 Jahre älter. Passt.</p>'])],
+ hakt:[['Antwort bei x stehen gelassen','Im Text sind vielleicht zwei Alter gefragt. Lies die Frage am Ende noch einmal.'],['„5 weniger als x“ als 5 − x geschrieben','Von x werden 5 weggenommen: x − 5.']],
+ auf:{
+  Leicht(){const a=R(2,9),x=R(2,12),b=R(1,15),s=vz();const c=a*x+s*b;return{f:`Ich denke mir eine Zahl, nehme sie mal ${a} und ${s>0?`zähle ${b} dazu`:`ziehe ${b} ab`}. Es kommt ${n(c)} heraus. Welche Zahl ist es?`,o:`Die Zahl ist ${x}`,chk:{art:'gl',a,b:s*b,c:0,d:c,x},w:`<p>Die gesuchte Zahl ist x. Gleichung: ${su([a,'x'],[s*b,''])} = ${n(c)}</p>`+glg(zeilen(a,s*b,0,c))+probe(a,s*b,0,c,x)}},
+  Schwer(){const k=R(0,2);
+   if(k===0){const p=pick(NAMEN),q=pick(NAMEN.filter(y=>y!==p)),x=R(6,18),u=R(2,8),s=2*x+u;return{f:`${q} ist ${u} Jahre älter als ${p}. Zusammen sind sie ${s} Jahre alt. Wie alt sind beide?`,o:`${p}: ${x}, ${q}: ${x+u}`,chk:{art:'gl',a:2,b:u,c:0,d:s,x},w:`<p>${p} ist x Jahre alt, ${q} ist x + ${u}.<br>Zusammen: x + x + ${u} = ${s}, also 2x + ${u} = ${s}</p>`+glg(zeilen(2,u,0,s))+`<p>${p} ist ${x}. ${q} ist ${x} + ${u} = ${x+u}.<br><b>Probe am Text:</b> ${x} + ${x+u} = ${s}</p>`}}
+   if(k===1){const x=R(3,15),u=R(2,9),s=4*x+2*u;return{f:`Ein Rechteck ist ${u} cm länger als breit. Der Umfang ist ${s} cm. Wie lang und wie breit ist es?`,o:`${x} cm breit, ${x+u} cm lang`,chk:{art:'gl',a:4,b:2*u,c:0,d:s,x},w:`<p>Breite x, Länge x + ${u}. Zum Umfang gehören zwei Breiten und zwei Längen:<br>x + x + x + ${u} + x + ${u} = ${s}, also 4x + ${2*u} = ${s}</p>`+glg(zeilen(4,2*u,0,s))+`<p>Breite ${x} cm, Länge ${x} + ${u} = ${x+u} cm.<br><b>Probe am Text:</b> 2 · ${x} + 2 · ${x+u} = ${s}</p>`}}
+   const c=R(2,4),a=c+R(1,3),x=R(4,12),b=R(1,8),d=(a-c)*x+b;return{f:`Taxi A kostet ${b} € Grundgebühr und ${a} € je km. Taxi B kostet ${d} € Grundgebühr und ${c} € je km. Bei wie vielen km kosten beide gleich viel?`,o:`Bei ${x} km`,chk:{art:'gl',a,b,c,d,x},w:`<p>x ist die Zahl der km. Beide Preise sollen gleich sein:<br>${su([a,'x'],[b,''])} = ${su([c,'x'],[d,''])}</p>`+glg(zeilen(a,b,c,d))+`<p><b>Probe am Text:</b> A kostet ${a} · ${x} + ${b} = ${a*x+b} und B kostet ${c} · ${x} + ${d} = ${c*x+d}.</p>`}}
+ }};
+
+const T7={name:'Bruchgleichungen',kurz:'Steht x unten im Bruch, hol es mit mal x nach oben.',bsp:glg([[bruch(64,'x'),'8','| · x'],['64','8x','| : 8'],['8','x']]),
+ bild:`Der Bruchstrich heißt „geteilt“: ${bruch(64,'x')} ist 64 : x. Ein x unter dem Bruchstrich ist unpraktisch. Das Gegenteil von geteilt ist mal, also rechnest du auf beiden Seiten <b>mal x</b>. Links kürzt sich das x weg, rechts kommt es dazu.<br><br><b>Wichtig:</b> x darf nie 0 sein, denn durch 0 kann man nicht teilen.`,
+ video:[['W17816CGFPc','Einfache Bruchgleichungen lösen','7:54','Vom leichten Beispiel 64 durch x bis zu solchen mit Plus und Minus.']],
+ sag:'Bruch allein stellen. Mal x. Dann wie immer.',
+ frag:[['Was, wenn neben dem Bruch noch etwas steht?','Erst weg damit, bis der Bruch allein steht. Dann mal x.'],['Soll ich vorher kürzen?',`Ja, wenn es geht. ${bruch(12,'4x')} ist dasselbe wie ${bruch(3,'x')}. Die Zahlen werden kleiner.`],['x steht am Ende rechts, ist das schlimm?','Nein. 8 = x ist dasselbe wie x = 8.'],['Was ist die Definitionsmenge?','Alle Zahlen, die man einsetzen darf. Hier: alle außer 0.']],
+ teile:[d=>klick(d,'Schritt für Schritt',`Löse: 28 durch 2x, minus 2, ist 5.`,[`<div class="calc">${bruch(28,'2x')} − 2 = 5</div><p>Neben dem Bruch steht noch − 2. Das muss zuerst weg.</p>`,`${glg([[bruch(28,'2x')+' − 2','5','| + 2'],[bruch(28,'2x'),'7']])}<p>Jetzt steht der Bruch allein.</p>`,`${glg([[bruch(28,'2x')+' − 2','5','| + 2'],[bruch(28,'2x'),'7','kürzen'],[bruch(14,'x'),'7']])}<p>28 und 2 lassen sich durch 2 kürzen.</p>`,`${glg([[bruch(14,'x'),'7','| · x'],['14','7x','| : 7'],['2','x']])}<p>Mal x, dann geteilt durch 7. Also x = 2.</p>`,`<p><b>Probe:</b> 2 · 2 = 4, dann 28 : 4 = 7 und 7 − 2 = 5. Stimmt.</p>`],true)],
+ hakt:[['Mal x gerechnet, obwohl noch + 3 danebensteht','Dann müsste auch die 3 mal x genommen werden. Einfacher: erst die 3 wegschaffen.'],[`Falsch herum geteilt`,'Aus 64 = 8x wird x = 64 : 8, nicht 8 : 64.']],
+ auf:{
+  Leicht(){const x=R(2,9),b=R(2,9),a=x*b;return{f:'Löse die Gleichung.',q:`${bruch(a,'x')} = ${b}`,o:`x = ${x}`,chk:{art:'br',a,k:1,b:0,c:b,x},w:glg([[bruch(a,'x'),b,'| · x'],[a,b+'x',`| : ${b}`],[x,'x']])+`<p><b>Probe:</b> ${a} : ${x} = ${b}</p>`}},
+  Schwer(){const k=R(2,5),x=R(1,6)*pick([1,1,-1]),m=R(2,6),a=k*A(x)*m,q=m*(x<0?-1:1),b=R(1,9)*vz(),c=q+b,g=A(x)*m;return{f:'Löse die Gleichung.',q:`${bruch(a,k+'x')} ${b<0?'−':'+'} ${A(b)} = ${n(c)}`,o:`x = ${n(x)}`,chk:{art:'br',a,k,b,c,x},w:glg([[`${bruch(a,k+'x')} ${b<0?'−':'+'} ${A(b)}`,n(c),weg1(b)],[bruch(a,k+'x'),n(q),`mit ${k} kürzen`],[bruch(g,'x'),n(q),'| · x'],[g,su([q,'x']),durch(q)],[n(x),'x']])+`<p><b>Probe:</b> ${k} · ${kl(x)} = ${n(k*x)}, dann ${a} : ${kl(k*x)} = ${n(q)} und ${n(q)} ${b<0?'−':'+'} ${A(b)} = ${n(c)}</p>`}}
+ }};
+
+/* Zahlenstrahl für Ungleichungen: links = Lösungen links von g */
+const strahl=(g,links,voll)=>{const X=v=>156+(v-g)*26;let s='';for(let i=-5;i<=5;i++)s+=`<line x1="${X(g+i)}" x2="${X(g+i)}" y1="34" y2="44" stroke="var(--soft)"/><text x="${X(g+i)}" y="64" style="font-size:12px;font-weight:400">${n(g+i)}</text>`;return `<svg viewBox="0 0 312 74" role="img" aria-label="Zahlenstrahl, Lösungen ${links?'links':'rechts'} von ${n(g)}"><line x1="10" x2="302" y1="39" y2="39" stroke="var(--soft)" stroke-width="2"/>${s}<line x1="${links?14:156}" x2="${links?156:298}" y1="24" y2="24" stroke="var(--ok)" stroke-width="6"/><circle cx="156" cy="24" r="7" fill="${voll?'var(--ok)':'var(--card)'}" stroke="var(--ok)" stroke-width="3"/></svg>`};
+const DREH={'<':'>','>':'<','≤':'≥','≥':'≤'}, GLEICH={'<':'weniger als','>':'mehr als','≤':'höchstens','≥':'mindestens'};
+function ungl(a,b,z,x){const c=a*x+b,e=a<0?DREH[z]:z,Z=[[su([a,'x'],[b,'']),n(c),weg1(b),z]];if(a===1)Z.push(['x',n(x),'',e]);else Z.push([su([a,'x']),n(c-b),durch(a),z],['x',n(x),'',e]);
+  return{f:'Löse die Ungleichung.',q:`${su([a,'x'],[b,''])} ${z} ${n(c)}`,o:`x ${e} ${n(x)}`,chk:{art:'ungl',a,b,z,c,e,x},w:glg(Z)+(a<0?`<p>Beim Teilen durch die negative Zahl ${n(a)} dreht sich das Zeichen um: aus ${z} wird ${e}.</p>`:'')+strahl(x,e==='<'||e==='≤',e==='≤'||e==='≥')+`<p>${e==='≤'||e==='≥'?`Der Punkt ist ausgefüllt: ${n(x)} gehört dazu.`:`Der Punkt ist leer: ${n(x)} gehört nicht dazu.`}</p>`}}
+const T8={name:'Ungleichungen',kurz:'Wie eine Gleichung, nur dass viele Zahlen passen.',bsp:glg([['2x + 3','11','| − 3','<'],['2x','8','| : 2','<'],['x','4','','<']]),
+ bild:'Du hast 11 €. Der Eintritt kostet 3 €, jede Fahrt 2 €, und es soll noch etwas übrig bleiben. Wie oft kannst du fahren? 2x + 3 < 11. Gelöst wird es wie eine Gleichung: x < 4. Also weniger als 4 Fahrten. Nicht eine Zahl ist richtig, sondern <b>alle</b>, die kleiner sind als 4.<br><br><b>Die eine Falle:</b> Teilst du durch eine negative Zahl oder nimmst mit ihr mal, dreht sich das Zeichen um. Beispiel: 2 < 5 stimmt. Beides mal −1: −2 und −5. Jetzt ist −2 größer, also −2 > −5.',
+ video:[],ohne:'Ein Video zu linearen Ungleichungen habe ich bei Lehrer Schmidt nicht gefunden. Die Schritte sind dieselben wie bei den Gleichungen.',
+ sag:'Wie bei Gleichungen. Nur beim Teilen durch Minus: Zeichen umdrehen.',
+ frag:[['Was bedeuten die vier Zeichen?','< kleiner als, > größer als, ≤ kleiner oder gleich, ≥ größer oder gleich. Die Spitze zeigt immer zur kleineren Zahl.'],['Wie prüfe ich das?','Setz eine Zahl ein, die passen soll. Für x < 4 zum Beispiel 0: 2 · 0 + 3 = 3, und 3 < 11 stimmt.'],['Dreht sich das Zeichen auch bei minus rechnen um?','Nein. Nur beim Malnehmen und Teilen mit einer negativen Zahl.']],
+ teile:[d=>regler(d,'Zum Ausprobieren: Welche Zahlen passen?','2x + 3 < 11. Schieb x und schau, wann es stimmt.',[['x',-1,9,2]],x=>strahl(4,true,false)+`<div class="note">2 · ${kl(x)} + 3 = ${n(2*x+3)}<br>${n(2*x+3)} < 11 <b>${2*x+3<11?'stimmt. Passt.':'stimmt nicht. Passt nicht.'}</b></div>`)],
+ hakt:[['Beim Teilen durch Minus das Zeichen stehen gelassen','−2x < 6 ergibt x > −3. Probe mit x = 0: 0 < 6 stimmt, und 0 ist größer als −3.'],['Nur eine Zahl als Lösung genannt','x < 4 heißt alle Zahlen unter 4, auch 3,9 oder −100.']],
+ auf:{
+  Leicht(){return ungl(pick([1,2,3,4,5]),R(1,12)*vz(),pick(['<','>']),R(1,9))},
+  Schwer(){return ungl(-R(2,6),R(1,12)*vz(),pick(['<','>','≤','≥']),R(1,7)*vz())},
+  Text(){const a=R(2,6),x=R(3,9),b=R(2,9),z=pick(['≤','≥']),c=a*x+b,r=ungl(a,b,z,x);r.f=z==='≤'?`Eintritt ${b} €, jede Fahrt ${a} €. Du willst höchstens ${c} € ausgeben. Wie oft kannst du fahren?`:`Du hast ${b} € und sparst jede Woche ${a} €. Nach wie vielen Wochen hast du mindestens ${c} €?`;r.q='';r.o=z==='≤'?`Höchstens ${x}-mal`:`Nach ${x} Wochen`;r.w=`<p>${GLEICH[z]} heißt ${z}. Ungleichung: ${a}x + ${b} ${z} ${c}</p>`+r.w;return r}
+ }};
+starte({titel:'Terme und Gleichungen Klasse 7',intro:'Vom ersten x bis zur Ungleichung: kurz erklärt, mit Videos und immer neuen Übungsaufgaben samt Lösungsweg. Allein, zu zweit oder mit den Eltern.',themen:[T1,T2,T3,T4,T5,T6,T7,T8]});
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Winkel Klasse 7">
+<meta property="og:description" content="Nebenwinkel, Stufenwinkel und Winkelsummen: erklärt, mit Videos und Übungen.">
+<title>Winkel Klasse 7</title>
+<link rel="stylesheet" href="../gemeinsam.css">
+</head>
+<body>
+<script src="../gemeinsam.js"></script>
+<script src="../geometrie.js"></script>
+<script>
+const O=G.p(0,0), gr=x=>n(x)+'°';
+/* Zwei Geraden, die sich schneiden. t = vier Beschriftungen ab rechts oben, gegen den Uhrzeigersinn. k = Farben */
+const FARB=['wa','wb','wa','wb'];
+const kreuz=(w,t,k=FARB)=>G.bild([G.p(-3.2,-2),G.p(3.2,2)],z=>[0,1,2,3].map(i=>t[i]||k[i]!==''&&t[i]===''?z.wi(O,i%2?w+180*(i===3):180*(i===2),i%2?180+180*(i===3):w+180*(i===2),t[i],k[i]||'wa',34):'').join('')+z.li(G.p(-3.2,0),G.p(3.2,0))+z.li(G.auf(O,w,2.6),G.auf(O,w+180,2.6)),'Zwei sich schneidende Geraden');
+/* Zwei Parallelen mit einer schrägen Geraden. m = {oben:{i:Text}, unten:{i:Text}} */
+function parallel(w,m,hoch=1.5){
+  const u=G.p(-hoch/Math.tan(G.rad(w)),-hoch),o=G.p(hoch/Math.tan(G.rad(w)),hoch),V=i=>[0,w,180,180+w][i],B=i=>[w,180,180+w,360][i];
+  return G.bild([G.p(-3.6,-2.6),G.p(3.6,2.6)],z=>['oben','unten'].map(s=>Object.entries(m[s]||{}).map(([i,t])=>z.wi(s==='oben'?o:u,V(+i),B(+i),t,+i%2?'wb':'wa',30)).join('')).join('')+z.li(G.p(-3.6,hoch),G.p(3.6,hoch))+z.li(G.p(-3.6,-hoch),G.p(3.6,-hoch))+z.li(G.auf(o,w,1.25/Math.sin(G.rad(w))),G.auf(u,w+180,1.25/Math.sin(G.rad(w))),'neu')+z.te(G.p(-3.4,hoch),'g',90)+z.te(G.p(-3.4,-hoch),'h',90),'Zwei Parallelen und eine schräge Gerade')}
+
+const T1={name:'Nebenwinkel und Scheitelwinkel',kurz:'Nebeneinander: zusammen 180°. Gegenüber: gleich groß.',bsp:kreuz(50,['50°','130°','50°','130°']),
+ bild:'Stell dir eine offene Schere vor. Zwei gerade Linien kreuzen sich, es entstehen vier Winkel.<br><br><b>Nebenwinkel</b> liegen nebeneinander auf einer geraden Linie. Zusammen sind sie ein halber Kreis, also <b>180°</b>.<br><b>Scheitelwinkel</b> liegen sich gegenüber. Sie sind immer <b>gleich groß</b>. Machst du die Schere weiter auf, wachsen beide gleichzeitig.',
+ video:[['5YLm6hRpAno','Winkelpaare: Neben-, Scheitel-, Stufen- und Wechselwinkel','8:10','Alle vier Paare in einem Video. Die ersten beiden gehören hierher.']],
+ sag:'Daneben: zusammen 180 Grad. Gegenüber: gleich.',
+ frag:[['Wie viele Winkel muss ich messen?','Nur einen. Die anderen drei kannst du ausrechnen.'],['Warum sind gegenüberliegende Winkel gleich?','Beide haben denselben Nebenwinkel. Beide ergänzen ihn zu 180°, also müssen sie gleich sein.'],['Was ergeben alle vier zusammen?','Einen ganzen Kreis, 360°.']],
+ teile:[d=>regler(d,'Zum Ausprobieren: die Schere','',[['Winkel',20,160,50,1,'°']],w=>kreuz(w,[gr(w),gr(180-w),gr(w),gr(180-w)])+`<div class="note"><span class="p">Scheitelwinkel</span>: beide ${gr(w)}<br>Nebenwinkel: ${w}° + ${180-w}° = 180°</div>`)],
+ hakt:[['Neben und gegenüber verwechselt','Nebenwinkel teilen sich eine Linie und liegen direkt nebeneinander. Scheitelwinkel berühren sich nur mit der Spitze.'],['Mit 90° oder 360° gerechnet','Eine gerade Linie ist ein halber Kreis: 180°.']],
+ auf:{
+  Leicht(){const w=pick([R(20,85),R(95,160)]);return{f:'Wie groß sind β, γ und δ? Nicht messen, sondern rechnen.',q:kreuz(w,[gr(w),'β','γ','δ']),o:`β = ${gr(180-w)}, γ = ${gr(w)}, δ = ${gr(180-w)}`,chk:{art:'summe',L:[w,180-w],s:180},w:weg(`β liegt daneben (Nebenwinkel): 180 − ${w} = ${180-w}`,`γ liegt gegenüber von ${w}° (Scheitelwinkel): gleich groß`,`δ liegt gegenüber von β: auch ${180-w}°`)}},
+  Schwer(){if(R(0,1)){const k=pick([2,3,4,5,8,9,11]),a=180/(k+1);return{f:`α und β sind Nebenwinkel. β ist ${k}-mal so groß wie α. Wie groß sind beide?`,o:`α = ${gr(a)}, β = ${gr(k*a)}`,chk:{art:'summe',L:[a,k*a],s:180},w:weg(`Zusammen sind es ${k} + 1 = ${k+1} gleiche Teile.`,`${k+1} Teile sind 180°, also 180 : ${k+1} = ${n(a)}`,`β ist ${k}-mal so groß: ${k} · ${n(a)} = ${n(k*a)}`)}}
+   const u=10*R(1,12),a=(180-u)/2;return{f:`α und β sind Nebenwinkel. β ist ${u}° größer als α. Wie groß sind beide?`,o:`α = ${gr(a)}, β = ${gr(a+u)}`,chk:{art:'summe',L:[a,a+u],s:180},w:weg(`Nimm die ${u}° erst weg: 180 − ${u} = ${180-u}`,`Den Rest teilen sich beide: ${180-u} : 2 = ${a}`,`β bekommt die ${u}° zurück: ${a} + ${u} = ${a+u}`)}}
+ }};
+
+const PAAR={Stufenwinkel:[{oben:{0:'α'},unten:{0:'α'}},'Gleiche Stelle, nur eine Stufe tiefer. Man kann den einen Winkel auf den anderen schieben. <b>Gleich groß.</b>'],Wechselwinkel:[{oben:{2:'α'},unten:{0:'α'}},'Sie liegen zwischen den Parallelen auf verschiedenen Seiten der schrägen Linie, wie in einem Z. <b>Gleich groß.</b>'],Scheitelwinkel:[{oben:{0:'α',2:'α'}},'An derselben Kreuzung gegenüber. <b>Gleich groß.</b>'],Nebenwinkel:[{oben:{0:'α',1:'β'}},'An derselben Kreuzung nebeneinander. <b>Zusammen 180°.</b>']};
+const WO=['rechts oben','links oben','links unten','rechts unten'];
+function paraAuf(schwer){
+  const w=pick([R(35,80),R(100,145)]),i=R(0,3),oben=R(0,1),j=schwer?(i+pick([1,3]))%4:pick([i,(i+2)%4]),wert=i%2?180-w:w,erg=j%2?180-w:w,S=['oben','unten'];
+  const m={[S[1-oben]]:{[i]:gr(wert)},[S[oben]]:{[j]:'x'}};
+  return{f:'g und h sind parallel. Wie groß ist x? Nicht messen, sondern begründen.',q:parallel(w,m),o:`x = ${gr(erg)}`,chk:schwer?{art:'summe',L:[wert,erg],s:180}:{art:'summe',L:[wert,-erg],s:0},
+   w:!schwer?(i===j?`<p>Beide Winkel liegen an ihrer Kreuzung an derselben Stelle (${WO[i]}). Das sind <b>Stufenwinkel</b>, also gleich groß.</p>`:`<p>Die Winkel liegen auf verschiedenen Seiten der schrägen Linie, der eine über und der andere unter seiner Parallelen. Das sind <b>Wechselwinkel</b>, also gleich groß.</p>`):weg(`Schieb den Winkel zur anderen Kreuzung (<b>Stufenwinkel</b>): Dort ist der Winkel ${WO[i]} auch ${gr(wert)}.`,`x liegt direkt daneben (<b>Nebenwinkel</b>): 180 − ${wert} = ${erg}`)}}
+const T2={name:'Stufenwinkel und Wechselwinkel',kurz:'An Parallelen wiederholen sich die Winkel.',bsp:parallel(55,{oben:{0:'α',2:'α'},unten:{0:'α',2:'α'}}),
+ bild:'Zwei Bahngleise (parallel) und eine Straße, die schräg darüber läuft. An der zweiten Kreuzung sieht alles genauso aus wie an der ersten.<br><br><b>Stufenwinkel</b>: gleiche Stelle an der anderen Kreuzung, wie auf der nächsten Treppenstufe. Gleich groß.<br><b>Wechselwinkel</b>: auf der anderen Seite der schrägen Linie, wie in einem <b>Z</b>. Auch gleich groß.<br><br>Das gilt nur, wenn die beiden Linien wirklich <b>parallel</b> sind.',
+ video:[['D_9JeyujdaE','Winkel an Parallelen, Zusammenhänge verstehen','13:49','Aus einem gemessenen Winkel alle anderen finden.'],['5YLm6hRpAno','Winkelpaare','8:10','Ab der zweiten Hälfte: Stufenwinkel und Wechselwinkel.']],
+ sag:'Stufe: gleiche Stelle. Wechsel: das Z. Beide gleich groß, aber nur bei Parallelen.',
+ frag:[['Wie viele verschiedene Winkelgrößen gibt es?','Nur zwei. Alle acht Winkel sind entweder α oder 180° − α.'],['Was schreibe ich als Begründung?','Den Namen des Winkelpaars. Zum Beispiel: „β = 49°, weil Stufenwinkel an Parallelen gleich groß sind.“'],['Geht es auch andersherum?','Ja. Sind die Stufenwinkel gleich groß, dann sind die Geraden parallel. So kann man das prüfen.']],
+ teile:[d=>{d.innerHTML='<h2>Zum Ausprobieren: Welches Paar ist das?</h2><div></div>';wahl(d.lastElementChild,Object.fromEntries(Object.entries(PAAR).map(([k,v])=>[k,e=>e.innerHTML=parallel(60,v[0])+`<div class="note">${v[1]}</div>`])))},
+  d=>regler(d,'Alle acht Winkel auf einmal','',[['α',35,145,60,1,'°']],w=>{const a={0:gr(w),1:gr(180-w),2:gr(w),3:gr(180-w)};return parallel(w,{oben:a,unten:a})+`<div class="note">Es gibt nur ${w===90?'einen Wert: 90°':`zwei Werte: ${gr(w)} und ${gr(180-w)}`}.</div>`})],
+ hakt:[['Parallel einfach angenommen','Im Text muss stehen, dass die Geraden parallel sind (g ∥ h). Sonst gilt die Regel nicht.'],['Stumpf und spitz verwechselt','Kurz hinschauen: Sieht der gesuchte Winkel größer oder kleiner als 90° aus? Passt das Ergebnis?']],
+ auf:{Leicht:()=>paraAuf(false),Schwer:()=>paraAuf(true)}};
+
+const ecke=(a,b)=>{const c=6,C=G.schnitt(O,G.auf(O,a,1),G.p(c,0),G.auf(G.p(c,0),180-b,1));return[O,G.p(c,0),C]};
+const T3={name:'Winkelsumme im Dreieck',kurz:'Alle drei Winkel zusammen sind immer 180°.',bsp:G.bild(ecke(60,50),G.dreieck(ecke(60,50),{w:{a:'60°',b:'50°',c:'70°'}}),'Dreieck mit 60, 50 und 70 Grad',130),
+ bild:'Schneide ein Dreieck aus Papier aus und reiß alle drei Ecken ab. Leg die Spitzen aneinander: Sie ergeben immer eine gerade Linie, also 180°. Egal wie das Dreieck aussieht.<br><br>Kennst du zwei Winkel, ziehst du beide von 180° ab. Was übrig bleibt, ist der dritte.',
+ video:[['TaOvMNWvZbA','Dreieck: rechtwinklig, gleichseitig, gleichschenklig','5:53','Er benutzt die 180° und erklärt die besonderen Dreiecke.']],ohne:'Ein eigenes Video nur zur Winkelsumme habe ich bei ihm nicht gefunden.',
+ sag:'180 minus die beiden, die ich kenne.',
+ frag:[['Was ist ein gleichschenkliges Dreieck?','Zwei Seiten sind gleich lang. Dann sind auch die beiden Winkel unten (Basiswinkel) gleich groß.'],['Und ein gleichseitiges?','Alle Seiten gleich lang, alle Winkel 60°.'],['Kann ein Dreieck zwei rechte Winkel haben?','Nein. Das wären schon 180°, für den dritten bliebe nichts übrig.'],['Was ist ein Außenwinkel?','Der Nebenwinkel außen an einer Ecke. Er ist so groß wie die beiden anderen Innenwinkel zusammen.']],
+ teile:[d=>regler(d,'Zum Ausprobieren: zieh am Dreieck','',[['α',20,110,60,1,'°'],['β',20,65,50,1,'°']],(a,b)=>G.bild(ecke(a,b),G.dreieck(ecke(a,b),{w:{a:gr(a),b:gr(b),c:gr(180-a-b)}}),'Dreieck',170)+`<div class="note">${a}° + ${b}° + ${180-a-b}° = <b>180°</b></div>`),
+  d=>{const E=ecke(60,50),[A,B,C]=E,l=G.p(C.x-3,C.y),r=G.p(C.x+3,C.y),b=(...t)=>G.bild([A,B,l,r],z=>t.map(f=>f(z)).join('')+G.dreieck(E,{w:{a:'α',b:'β',c:'γ'}})(z),'Beweis der Winkelsumme',140),p=z=>z.li(l,r,'neu'),w1=z=>z.wi(C,180,240,'α','wa'),w2=z=>z.wi(C,310,360,'β','wb');
+   klick(d,'Warum sind es immer 180°?','Das ist der Beweis aus dem Unterricht. Er benutzt die Wechselwinkel.',[b()+'<div class="note">Ein beliebiges Dreieck mit α, β und γ.</div>',b(p)+'<div class="note">Zeichne durch C eine Parallele zur Seite AB.</div>',b(p,w1)+'<div class="note">Links oben liegt α noch einmal: <b>Wechselwinkel</b>.</div>',b(p,w1,w2)+'<div class="note">Rechts oben liegt β noch einmal, auch Wechselwinkel. Oben liegen jetzt α, γ und β nebeneinander auf einer geraden Linie. Zusammen also 180°.</div>'],true)}],
+ hakt:[['Nur einen Winkel abgezogen','Beide bekannten Winkel müssen weg: 180 − 60 − 50 = 70.'],['Bei gleichschenklig die falschen gleichgesetzt','Gleich sind die Winkel, die an der dritten Seite (Basis) liegen, nicht der an der Spitze.']],
+ auf:{
+  Leicht(){const a=R(30,85),b=R(30,65),c=180-a-b;return{f:'Wie groß ist γ?',q:G.bild(ecke(a,b),G.dreieck(ecke(a,b),{w:{a:gr(a),b:gr(b),c:'γ'}}),'Dreieck',150),o:`γ = ${gr(c)}`,chk:{art:'summe',L:[a,b,c],s:180},w:weg(`Die bekannten zusammen: ${a} + ${b} = ${a+b}`,`Rest bis 180°: 180 − ${a+b} = ${c}`)}},
+  Schwer(){const k=R(0,2);
+   if(k===0){const b=R(35,75),c=180-2*b,E=ecke(b,b),sp=R(0,1);return{f:'Das Dreieck ist gleichschenklig, die Seiten a und b sind gleich lang. Wie groß sind die fehlenden Winkel?',q:G.bild(E,G.dreieck(E,{s:{a:'a',b:'b'},w:sp?{a:'α',b:'β',c:gr(c)}:{a:gr(b),b:'β',c:'γ'}}),'Gleichschenkliges Dreieck',150),o:sp?`α = β = ${gr(b)}`:`β = ${gr(b)}, γ = ${gr(c)}`,chk:{art:'summe',L:[b,b,c],s:180},w:sp?weg(`Für α und β zusammen bleiben: 180 − ${c} = ${180-c}`,`Beide sind gleich: ${180-c} : 2 = ${b}`):weg(`β ist genauso groß wie α, also ${b}°.`,`Zusammen: 2 · ${b} = ${2*b}`,`γ: 180 − ${2*b} = ${c}`)}}
+   if(k===1){const a=R(35,80),b=R(35,65),E=ecke(a,b),[A,B,C]=E,D=G.p(8,0);return{f:'Wie groß ist der Außenwinkel x?',q:G.bild([...E,D],z=>z.wi(B,0,180-b,'x','wc')+z.li(B,D)+G.dreieck(E,{w:{a:gr(a),c:gr(180-a-b)}})(z),'Dreieck mit Außenwinkel',150),o:`x = ${gr(180-b)}`,chk:{art:'summe',L:[a,180-a-b,-(180-b)],s:0},w:weg(`Dritter Innenwinkel: 180 − ${a} − ${180-a-b} = ${b}`,`x ist sein Nebenwinkel: 180 − ${b} = ${180-b}`)+`<p><b>Schneller:</b> Der Außenwinkel ist so groß wie die beiden anderen Innenwinkel zusammen: ${a} + ${180-a-b} = ${180-b}</p>`}}
+   const [p,q,r]=pick([[1,2,3],[2,3,4],[1,1,2],[3,4,5],[1,4,4],[2,3,5],[1,3,5]]),t=180/(p+q+r),f=x=>x===1?'x':x+'x';return{f:`In einem Dreieck ist α = ${f(p)}, β = ${f(q)} und γ = ${f(r)}. Wie groß sind die Winkel?`,o:`α = ${gr(p*t)}, β = ${gr(q*t)}, γ = ${gr(r*t)}`,chk:{art:'summe',L:[p*t,q*t,r*t],s:180},w:weg(`Zusammen: ${p} + ${q} + ${r} = ${p+q+r}, also ${p+q+r}x = 180°`,`x: 180 : ${p+q+r} = ${t}`,`Einsetzen: ${p} · ${t} = ${p*t} und ${q} · ${t} = ${q*t} und ${r} · ${t} = ${r*t}`)}}
+ }};
+
+/* Viereck aus drei Winkeln, D folgt aus dem Schnitt */
+function viereck(a,b,c,ab=5,bc=3){const B=G.p(ab,0),C=G.auf(B,180-b,bc),D=G.schnitt(O,G.auf(O,a,1),C,G.auf(C,180-b+180-c,1));return[O,B,C,D]}
+const gut=V=>{const [A,B,C,D]=V;return D.y>1&&G.ab(A,D)>1.4&&G.ab(A,D)<8&&G.ab(C,D)>1.2&&G.ab(C,D)<8&&D.x<C.x};
+const vbild=(V,t,ex='')=>G.bild(V,z=>{const N=['A','B','C','D'],mi=G.mit(G.mit(V[0],V[2]),G.mit(V[1],V[3]));return V.map((p,i)=>t[i]?z.wi(p,G.ri(p,V[(i+1)%4]),G.ri(p,V[(i+3)%4]),t[i],['wa','wb','wc','wa'][i]):'').join('')+V.map((p,i)=>z.li(p,V[(i+1)%4])).join('')+(ex?z.li(V[0],V[2],'neu'):'')+V.map((p,i)=>z.pu(p,N[i],G.ri(mi,p))).join('')},'Viereck',150);
+const VB=viereck(80,75,110);
+const T4={name:'Winkelsumme im Viereck',kurz:'Alle vier Winkel zusammen sind immer 360°.',bsp:vbild(VB,['80°','75°','110°','95°']),
+ bild:'Zieh im Viereck einen Strich von einer Ecke zur gegenüberliegenden. Schon hast du <b>zwei Dreiecke</b>. Jedes hat 180°, zusammen sind es 2 · 180° = 360°.<br><br>Kennst du drei Winkel, ziehst du sie von 360° ab.',
+ video:[],ohne:'Zur Winkelsumme im Viereck habe ich bei Lehrer Schmidt kein Video gefunden. Der Trick mit den zwei Dreiecken steht hier oben.',
+ sag:'Ein Viereck sind zwei Dreiecke. Zweimal 180 ist 360.',
+ frag:[['Wie ist das beim Parallelogramm?','Gegenüberliegende Winkel sind gleich. Nebeneinanderliegende ergeben zusammen 180°.'],['Und beim Fünfeck?','Da passen drei Dreiecke hinein: 3 · 180° = 540°.']],
+ teile:[d=>klick(d,'Warum 360°?','',[vbild(VB,[])+'<div class="note">Ein beliebiges Viereck.</div>',vbild(VB,[],1)+'<div class="note">Ein Strich von A nach C macht daraus zwei Dreiecke.</div>',vbild(VB,['80°','75°','110°','95°'],1)+'<div class="note">180° + 180° = 360°. Nachrechnen: 80 + 75 + 110 + 95 = 360</div>'],true)],
+ hakt:[['Mit 180° gerechnet','Das gilt nur im Dreieck. Beim Viereck sind es 360°.'],['Beim Parallelogramm alle gleichgesetzt','Nur die gegenüberliegenden Winkel sind gleich.']],
+ auf:{
+  Leicht(){let a,b,c,V;do{a=R(60,115);b=R(60,115);c=R(70,125);V=viereck(a,b,c)}while(360-a-b-c<50||360-a-b-c>135||!gut(V));const e=360-a-b-c;return{f:'Wie groß ist δ?',q:vbild(V,[gr(a),gr(b),gr(c),'δ']),o:`δ = ${gr(e)}`,chk:{art:'summe',L:[a,b,c,e],s:360},w:weg(`Die bekannten zusammen: ${a} + ${b} + ${c} = ${a+b+c}`,`Rest bis 360°: 360 − ${a+b+c} = ${e}`)}},
+  Schwer(){const a=pick([R(45,80),R(100,135)]),V=viereck(a,180-a,a,5,2.8);if(R(0,1))return{f:'Das ist ein Parallelogramm. Wie groß sind β, γ und δ?',q:vbild(V,[gr(a),'β','γ','δ']),o:`β = ${gr(180-a)}, γ = ${gr(a)}, δ = ${gr(180-a)}`,chk:{art:'summe',L:[a,180-a,a,180-a],s:360},w:weg(`γ liegt gegenüber von α: auch ${a}°`,`β und α ergeben 180°: 180 − ${a} = ${180-a}`,`δ liegt gegenüber von β: auch ${180-a}°`,`Probe: ${a} + ${180-a} + ${a} + ${180-a} = 360`)};
+   const b=R(50,80),T=viereck(b,b,180-b,6,2.6);return{f:'Das ist ein gleichschenkliges Trapez: AB und DC sind parallel, AD und BC gleich lang. Wie groß sind β, γ und δ?',q:vbild(T,[gr(b),'β','γ','δ']),o:`β = ${gr(b)}, γ = δ = ${gr(180-b)}`,chk:{art:'summe',L:[b,b,180-b,180-b],s:360},w:weg(`Links und rechts ist es spiegelgleich: β ist auch ${b}°.`,`Oben und unten an einer schrägen Seite ergeben 180°: 180 − ${b} = ${180-b}`,`γ und δ sind beide ${180-b}°.`)}}
+ }};
+starte({titel:'Winkel Klasse 7',intro:'Winkel finden, ohne zu messen: kurz erklärt, mit Videos und immer neuen Übungsaufgaben samt Lösungsweg. Allein, zu zweit oder mit den Eltern.',themen:[T1,T2,T3,T4]});
+</script>
+</body>
+</html>
