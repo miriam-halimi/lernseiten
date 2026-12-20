@@ -56,6 +56,8 @@ input[type=range]{flex:1;min-width:0;height:34px;accent-color:var(--plus)}
 svg{display:block;width:100%;height:auto}
 svg text{fill:var(--ink);font:700 15px system-ui,sans-serif;text-anchor:middle}
 .div{display:block;white-space:pre;font:1.15rem/1.45 Consolas,'Roboto Mono',monospace;background:var(--bg);border-radius:12px;padding:10px 14px;margin:8px 0;width:fit-content;max-width:100%;overflow-x:auto}.div u{text-underline-offset:4px}.div i{font-style:normal;font-weight:700;color:var(--ok)}
+.loes{border:0;padding:0;margin:14px 0 0}.loes summary{list-style:none;text-align:center;background:var(--ok);color:var(--card);border-radius:12px;padding:14px;font-size:1.15rem;font-weight:700}.loes summary::-webkit-details-marker{display:none}.loes summary:focus-visible{outline:3px solid var(--plus);outline-offset:2px}.loes[open] summary{background:none;color:var(--ok);border:2px solid var(--ok);padding:8px;font-size:1rem}
+.wechsel{display:flex;justify-content:flex-end;gap:8px;margin:32px 0 0;padding-top:14px;border-top:1px solid var(--line)}.wechsel button{color:var(--soft);font-size:.95rem}.wechsel .vor{margin-right:auto}
 </style>
 </head>
 <body>
@@ -233,9 +235,13 @@ const KO={
   return{q:`${z(n/10)} ${g<0?'−':'+'} (${kette([a/10,b/10])})`,f:'Erst die Klammer auflösen, dann ausrechnen.',o:[`${kette(L)} = ${z(r)}`],w:schritt(g<0?'Minus davor: beide Zeichen drehen sich um.':'Plus davor: alles bleibt.',`Von links: ${kette(L.slice(0,2))} = ${z((n+g*a)/10)}`,`Dann: ${kette([(n+g*a)/10,g*b/10])} = ${z(r)}`)}}
 };
 const STUFEN={Leicht:A,Schwer:S,Komma:KO};let stufe='Leicht';
-function uebung(el,ids,nurKomma){
-  const a=STUFEN[nurKomma?'Komma':stufe][pick(ids)]();
-  el.innerHTML=`<h2>${ids.length>1?'Gemischte Aufgabe':'Aufgabe'} zum Üben</h2><p class="soft">Erst auf Papier rechnen, dann die Lösung aufklappen. Zu zweit: Einer rechnet laut, der andere schaut nach.</p>${nurKomma?'':`<div class="stufen">${Object.keys(STUFEN).map(x=>`<button data-s="${x}" class="${x===stufe?'go':''}" aria-pressed="${x===stufe}">${x}</button>`).join('')}</div>`}${a.f?`<p>${a.f}</p>`:''}<div class="calc">${a.q}</div><details><summary>Lösung und Weg</summary><div class="calc">${a.o[0]}</div><p>${a.w}</p></details><p class="row"><button class="go neu">Andere Aufgabe</button></p>`;
+function uebung(el,ids,nurKomma,alt){   // alt = vorige Aufgabe, wenn man zurueckgeht
+  const a=alt?alt.a:STUFEN[nurKomma?'Komma':stufe][pick(ids)](),vor=alt?null:el.jetzt;
+  if(alt&&!nurKomma)stufe=alt.stufe;
+  el.jetzt={a,stufe};
+  el.innerHTML=`<h2>${ids.length>1?'Gemischte Aufgabe':'Aufgabe'} zum Üben</h2><p class="soft">Erst auf Papier rechnen, dann die Lösung aufklappen. Zu zweit: Einer rechnet laut, der andere schaut nach.</p>${nurKomma?'':`<div class="stufen">${Object.keys(STUFEN).map(x=>`<button data-s="${x}" class="${x===stufe?'go':''}" aria-pressed="${x===stufe}">${x}</button>`).join('')}</div>`}${a.f?`<p>${a.f}</p>`:''}<div class="calc">${a.q}</div><details class="loes"><summary>Lösung zeigen</summary><div class="calc">${a.o[0]}</div><p>${a.w}</p></details><p class="wechsel">${vor?'<button class="vor">← Vorige Aufgabe</button>':''}<button class="neu">Nächste Aufgabe →</button></p>`;
+  const L=el.querySelector('.loes');L.ontoggle=()=>{L.querySelector('summary').textContent=L.open?'Lösung verstecken':'Lösung zeigen'};
+  if(vor)el.querySelector('.vor').onclick=()=>{uebung(el,ids,nurKomma,vor);el.querySelector('.loes summary').focus()};
   el.querySelector('.neu').onclick=()=>{uebung(el,ids,nurKomma);el.querySelector('.neu').focus()};
   el.querySelectorAll('.stufen button').forEach(b=>b.onclick=()=>{stufe=b.dataset.s;uebung(el,ids);el.querySelector(`[data-s="${stufe}"]`).focus()});
 }
