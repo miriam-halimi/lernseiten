@@ -114,8 +114,6 @@ const A={
   const s=pick([20,30,50,100]),y=R(1,9),g=sg(),a=g*(s-y),d=g*y,b=-g*R(11,48);
   return{q:`${z(a)} ${t(b)} ${t(d)}`,f:'<b>Berechne das Ergebnis.</b> Vertausche die Zahlen so, dass du leicht im Kopf rechnen kannst.',o:zahlen(a+b+d,a+b-d,-(a+b+d)),w:`Umsortieren: ${z(a)} ${t(d)} = ${z(a+d)}. Dann ${z(a+d)} ${t(b)} = ${z(a+b+d)}.`}},
 9(){
-  if(R(0,1)){const a=R(2,6)*sg(),b=R(2,9)*sg(),e=(x,y)=>c(x,(x<0?'−':'')+abs(x)+'x')+' '+t(y);
-    return{q:`${z(a)} · (x ${t(b)})`,f:'<b>Schreib den Term ohne Klammer.</b> Nimm die Zahl davor mit beiden Teilen mal. Was x ist, weißt du nicht, also bleibt es stehen.<br><span class="soft">Ein Term ist ein Rechenausdruck, zum Beispiel 3 + 5 oder 2 · x + 1.</span>',o:[e(a,a*b),e(a,-a*b),e(a,b),e(-a,a*b)],w:schritt(`Die ${z(a)} mit dem x malnehmen: ${k(a)} · x. Kürzer geschrieben: ${xt(a,1)}`,`Die ${z(a)} mit der ${z(b)} malnehmen: ${k(a)} · ${k(b)} = ${z(a*b)}`,`Beides hintereinander schreiben: ${xt(a,1)} ${t(a*b)}`,`Fertig. ${xt(a,1)} und ${z(abs(a*b))} darf man nicht zusammenzählen, weil du x nicht kennst.`)+`<br><b>Probe mit x = 1:</b> Vorher ${k(a)} · (1 ${t(b)}) = ${k(a)} · ${k(1+b)} = ${z(a*(1+b))}. Nachher ${k(a)} · 1 ${t(a*b)} = ${z(a+a*b)}. Gleich.`}}
   const v0=R(1,10)<8?-1:1,n=R(15,30),a=R(6,9)*sg(),b=R(2,5)*sg(),e=(x,y)=>z(n)+' '+t(x)+' '+t(y);
   return{q:`${z(n)} ${v0<0?'−':'+'} (${z(a)} ${t(b)})`,f:'<b>Löse die Klammer auf und berechne das Ergebnis.</b> Schreib die Aufgabe zuerst ohne Klammer hin.',o:[`${e(v0*a,v0*b)} = ${z(n+v0*(a+b))}`,e(v0*a,-v0*b),e(-v0*a,v0*b),e(-v0*a,-v0*b)],w:`${v0<0?'Minus vor der Klammer: beide Zeichen drehen sich um.':'Plus vor der Klammer: alles bleibt, wie es ist.'}<br><b>Gegenprobe:</b> Klammer zuerst, ${z(a)} ${t(b)} = ${z(a+b)}, dann ${z(n)} ${v0<0?'−':'+'} ${k(a+b)} = ${z(n+v0*(a+b))}.`}}
 };
@@ -155,7 +153,6 @@ function schwer4(){
 }
 const VZ=r=>r<0?'Verschiedene Zeichen, also <span class="m">minus</span>.':'Gleiche Zeichen, also <span class="p">plus</span>.';
 const mische=a=>a.sort(()=>Math.random()-.5), kette=a=>a.map((n,i)=>i?t(n):z(n)).join(' ');
-const xt=(n,erst)=>c(n,(n<0?(erst?'−':'− '):(erst?'':'+ '))+abs(n)+'x');
 const schritt=(...a)=>a.map((x,i)=>`<b>${i+1}.</b> ${x}`).join('<br>');
 /* Schriftlich teilen wie im verlinkten Video: Stelle fuer Stelle, drunter schreiben, abziehen, naechste Ziffer holen.
    bild = Rechnung untereinander, w = Erklaerung je Stelle. Nur fuer Aufgaben, die aufgehen. */
@@ -203,10 +200,8 @@ const S={4:schwer4,
   const g=sg(),s1=pick([50,100]),s2=pick([60,80]),a=R(11,39),b=R(11,39),e=R(3,9)*sg(),L=mische([g*(s1-a),g*a,-g*(s2-b),-g*b,e]),r=g*s1-g*s2+e;
   return{q:kette(L),f:'<b>Berechne das Ergebnis.</b> Vertausche die Zahlen so, dass du leicht im Kopf rechnen kannst.',o:[z(r)],w:schritt(`Erstes Paar: ${kette([g*(s1-a),g*a])} = ${z(g*s1)}`,`Zweites Paar: ${kette([-g*(s2-b),-g*b])} = ${z(-g*s2)}`,`Übrig ist ${z(e)}. Zusammen: ${kette([g*s1,-g*s2,e])} = ${z(r)}`)}},
 9(){
-  if(R(1,10)<7){const n=R(40,90),a=R(21,35)*sg(),b=R(3,19)*sg(),c1=R(21,35)*sg(),d=R(3,19)*sg(),g=sg(),L=[n,-a,-b,g*c1,g*d],r=L.reduce((x,y)=>x+y);
-    return{q:`${z(n)} − (${kette([a,b])}) ${g<0?'−':'+'} (${kette([c1,d])})`,f:'<b>Löse beide Klammern auf und berechne das Ergebnis.</b> Schreib die Aufgabe zuerst ohne Klammern hin.',o:[`${kette(L)} = ${z(r)}`],w:schritt(`Erste Klammer, Minus davor: Zeichen drehen. Das gibt ${t(-a)} ${t(-b)}.`,g<0?`Zweite Klammer, auch Minus davor: wieder drehen. Das gibt ${t(-c1)} ${t(-d)}.`:`Zweite Klammer, Plus davor: alles bleibt. Das gibt ${t(c1)} ${t(d)}.`,`Alles zusammen: ${kette(L)} = ${z(r)}`)}}
-  let a,b,d,e,f,X,C;do{a=-R(2,6);b=R(2,5);d=R(2,9)*sg();e=R(2,9);f=R(2,9)*sg();X=a*b-e;C=a*d-f}while(!C);
-  return{q:`${z(a)} · (${xt(b,1)} ${t(d)}) − (${xt(e,1)} ${t(f)})`,f:'<b>Löse beide Klammern auf und schreib den Term so kurz wie möglich.</b> Alle x zusammen, alle Zahlen zusammen.<br><span class="soft">Ein Term ist ein Rechenausdruck, zum Beispiel 3 + 5 oder 2 · x + 1.</span>',o:[`${xt(X,1)} ${t(C)}`],w:schritt(`Erste Klammer, beides mal ${k(a)}: ${xt(a*b,1)} ${t(a*d)}`,`Zweite Klammer, Minus davor, also drehen: ${xt(-e)} ${t(-f)}`,`Die x zusammen: ${xt(a*b,1)} ${xt(-e)} = ${xt(X,1)}`,`Die Zahlen zusammen: ${kette([a*d,-f])} = ${z(C)}`)}}
+  const n=R(40,90),a=R(21,35)*sg(),b=R(3,19)*sg(),c1=R(21,35)*sg(),d=R(3,19)*sg(),g=sg(),L=[n,-a,-b,g*c1,g*d],r=L.reduce((x,y)=>x+y);
+    return{q:`${z(n)} − (${kette([a,b])}) ${g<0?'−':'+'} (${kette([c1,d])})`,f:'<b>Löse beide Klammern auf und berechne das Ergebnis.</b> Schreib die Aufgabe zuerst ohne Klammern hin.',o:[`${kette(L)} = ${z(r)}`],w:schritt(`Erste Klammer, Minus davor: Zeichen drehen. Das gibt ${t(-a)} ${t(-b)}.`,g<0?`Zweite Klammer, auch Minus davor: wieder drehen. Das gibt ${t(-c1)} ${t(-d)}.`:`Zweite Klammer, Plus davor: alles bleibt. Das gibt ${t(c1)} ${t(d)}.`,`Alles zusammen: ${kette(L)} = ${z(r)}`)}
 };
 /* Kommazahlen: intern mit ganzen Zehnteln gerechnet, damit nichts krumm wird */
 const Z=(a,b)=>{let n;do n=R(a,b);while(n%10===0);return n};
@@ -501,7 +496,7 @@ K:{bild:`Denk an Geld.<br><b>Mal:</b> 3 Brötchen zu 0,40 €. 3 · 4 = 12, eine
  sag:'Such erst zwei Zahlen, die zusammen glatt werden. Nimm das Zeichen davor immer mit.',
  frag:[['Was tauschst du bei 46 − 28 + 14?',`${z(46)} ${t(14)} ${t(-28)} = ${z(60)} ${t(-28)} = ${z(32)}`],['Darf man 5 − 8 einfach zu 8 − 5 tauschen?',`Nein. Die 8 gehört zum Minus: ${z(-8)} ${t(5)}.`]],
  hakt:[['Nach dem Tauschen stimmt das Ergebnis nicht','Meist blieb ein Minus stehen. Kreise jede Zahl samt Zeichen davor ein und tausche dann die Kreise.'],['Immer stur von links gerechnet','Das ist richtig, nur mühsamer. Schau erst, ob zwei Zahlen zusammenpassen.']]},
-9:{bild:`Du hast 20 €. Etwas kostet 8 €, du bekommst aber 5 € Rabatt: 20 − (8 − 5). Du zahlst 3 € und behältst ${z(17)}. Ohne Klammer: 20 − 8 + 5. Der Rabatt kommt also <b>dazu</b>.<br><br><b>Wenn ein x in der Klammer steht:</b> 6 · (x + 5). Stell dir 6 Tüten vor. In jeder sind x Bonbons, die du nicht siehst, und 5 Kaugummis. Zusammen sind das 6 · x Bonbons und 6 · 5 = 30 Kaugummis, also 6x + 30. Das x bleibt stehen, weil du die Zahl nicht kennst. 6x heißt einfach 6 · x.<br><br><b>Was ist ein Term?</b> Ein anderes Wort für Rechenausdruck: alles, was man ausrechnen könnte, aber ohne Gleichheitszeichen. 3 + 5 ist ein Term, 6 · (x + 5) auch.`,
+9:{bild:`Du hast 20 €. Etwas kostet 8 €, du bekommst aber 5 € Rabatt: 20 − (8 − 5). Du zahlst 3 € und behältst ${z(17)}. Ohne Klammer: 20 − 8 + 5. Der Rabatt kommt also <b>dazu</b>.<br><br><b>Was ist ein Term?</b> Ein anderes Wort für Rechenausdruck: alles, was man ausrechnen könnte, aber ohne Gleichheitszeichen. 3 + 5 ist ein Term, 20 − (8 − 5) auch.<br><br><span class="soft">Klammern mit x stehen auf der Seite <a href="../gleichungen-klasse-7/#3">Terme und Gleichungen</a>.</span>`,
  sag:'Schau zuerst nur auf das Zeichen vor der Klammer. Bei Minus drehst du jedes Zeichen in der Klammer um.',
  frag:[['Was passiert bei 20 + (8 − 5)?',`Nichts. Klammer weglassen: 20 ${t(8)} ${t(-5)} = ${z(23)}`],['Wie wird 20 − (−8 + 5) ohne Klammer?',`20 ${t(8)} ${t(-5)} = ${z(23)}`]],
  hakt:[['20 − (8 − 5) = 20 − 8 − 5 ist falsch','Nur das erste Zeichen wurde gedreht. Im Rabatt-Bild: Den Rabatt musst du nicht auch noch bezahlen.'],['Unsicher, ob es stimmt?','Beide Wege ausrechnen: erst die Klammer, dann ohne Klammer. Es muss dasselbe herauskommen.']]}
