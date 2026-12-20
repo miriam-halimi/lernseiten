@@ -217,7 +217,7 @@ const KO={
 5(){
   let x=sg(),y=sg();if(x>0&&y>0)x=-1;const g=x*y;
   if(R(0,1)){const B=pick([2,3,4,6,7,8,9,12,15]),Q=R(2,12),a=B*Q;
-    return{q:`${k(x*a/10)} : ${k(y*B/10)}`,o:[z(g*Q)],w:schritt(`Zeichen: ${VZ(g)}`,`Bei beiden Zahlen das Komma eine Stelle nach rechts: ${a} : ${B}`,`${a} : ${B} = ${Q}${Q>9?teilen(a,B).bild:'. '}Mit Zeichen: ${z(g*Q)}`,`Probe: ${k(g*Q)} · ${k(y*B/10)} = ${z(x*a/10)}`)}}
+    return{q:`${k(x*a/10)} : ${k(y*B/10)}`,o:[z(g*Q)],w:schritt(`Zeichen: ${VZ(g)} Ab jetzt ohne Zeichen: ${de(a/10)} : ${de(B/10)}`,`Durch eine Kommazahl teilen ist schwer. Also schieben wir hinten das Komma raus, eine Stelle nach rechts: Aus ${de(B/10)} wird <b>${B}</b>.`,`Vorne genauso viel schieben, also auch eine Stelle: Aus ${de(a/10)} wird <b>${a}</b>.${a%10?'':' (Kein Komma da? Dann kommt eine Null dran.)'}<br><span class="soft">Warum geht das? Denk an Geld: Wie oft passen ${de(B/10)}0 € in ${(a/10).toFixed(2).replace('.',',')} €? In 10-Cent-Münzen sind das ${B} Münzen und ${a} Münzen. Gleiche Frage, gleiche Antwort.</span>`,`Jetzt ganz normal teilen: ${a} : ${B} = <b>${Q}</b>${Q>9?teilen(a,B).bild:''}`,`Das Komma wird <b>nicht</b> zurückgeschoben. ${Q} ist schon das Ergebnis. Mit Zeichen: ${z(g*Q)}`,`Probe: ${k(g*Q)} · ${k(y*B/10)} = ${z(x*a/10)}`)}}
   let B,Q;do{B=R(2,9);Q=Z(2,19)}while(B*Q%10===0);const a=B*Q;
   return{q:`${k(x*a/10)} : ${k(y*B)}`,o:[z(g*Q/10)],w:schritt(`Zeichen: ${VZ(g)}`,`Ohne Komma: ${a} : ${B} = ${Q}${Q>9?teilen(a,B).bild:''}`,`${de(a/10)} hat eine Kommastelle, also auch das Ergebnis: ${de(Q/10)}`,`Mit Zeichen: ${z(g*Q/10)}. Probe: ${k(g*Q/10)} · ${k(y*B)} = ${z(x*a/10)}`)}},
 6(){
