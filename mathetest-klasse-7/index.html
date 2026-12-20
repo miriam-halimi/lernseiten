@@ -78,7 +78,7 @@ const T={
 4:{name:'Multiplikation',kurz:'Gleiche Zeichen: plus. Verschiedene Zeichen: minus.',bsp:`${k(-3)} · ${k(-4)} = ${z(12)}`},
 5:{name:'Division',kurz:'Genau dieselbe Zeichen-Regel wie beim Malnehmen.',bsp:`${k(-12)} : ${z(3)} = ${z(-4)}`},
 6:{name:'Distributivgesetz',kurz:'Die Zahl vor der Klammer wird mit jeder Zahl in der Klammer malgenommen.',bsp:`${z(4)} · (${z(10)} ${t(3)}) = ${z(40)} ${t(12)} = ${z(52)}`},
-7:{name:'Fallen beim schrittweisen Subtrahieren',kurz:'Zu viel abgezogen? Dann den Rest wieder dazugeben. Zu wenig? Dann weiter abziehen.',bsp:`${z(63)} ${t(-28)} = ${z(63)} ${t(-30)} ${t(2)}`},
+7:{name:'Fallen beim schriftlichen Subtrahieren',kurz:'Erst überlegen: Wird es plus oder minus? Dann die größere Zahl nach oben, Komma unter Komma.',bsp:`${z(28)} ${t(-63)} = ${z(-35)}`},
 10:{name:'Zuordnungen',kurz:'Zu jedem Wert gehört genau ein anderer Wert. Das kann man auf fünf Arten zeigen.',bsp:'3 Kugeln Eis → 6 €'},
 11:{name:'Zuordnungsvorschriften',kurz:'Die Vorschrift ist die Rechenregel: Setz eine Zahl für x ein und rechne aus.',bsp:`x → ${z(2)} · x ${t(3)}`},
 8:{name:'Rechenvorteil (Kommutativgesetz)',kurz:'Du darfst umsortieren. Das Zeichen vor der Zahl zieht immer mit um.',bsp:`${z(-17)} ${t(38)} ${t(-3)} = ${z(-17)} ${t(-3)} ${t(38)} = ${z(18)}`},
@@ -174,6 +174,7 @@ function teilen(a,b){
 }
 const S={4:schwer4,
 7(){
+  if(R(0,1))return schriftlich(1);
   const art=R(0,3);
   if(art===0)return schrittweise(R(310,890),R(1,2)*100+R(88,99),100);
   if(art===1)return schrittweise(-R(13,58),Z(22,69),10);
@@ -208,7 +209,7 @@ const S={4:schwer4,
 /* Kommazahlen: intern mit ganzen Zehnteln gerechnet, damit nichts krumm wird */
 const Z=(a,b)=>{let n;do n=R(a,b);while(n%10===0);return n};
 const KO={
-7(){const m=Z(12,69);return schrittweise(Z(21,98)*(R(0,2)?1:-1),m,10,10)},
+7(){if(R(0,1))return schriftlich(100);const m=Z(12,69);return schrittweise(Z(21,98)*(R(0,2)?1:-1),m,10,10)},
 10(){
   if(R(0,1)){const p=Z(12,48),x=pick([15,25,35,45,20,30]);return{q:`${de(x/10)} → ?`,f:`1 kg Äpfel kostet ${(p/10).toFixed(2).replace('.',',')} €. Zuordnung: Gewicht in kg → Preis in €`,chk:[p*x/100],o:[`${de(x/10)} → ${z(p*x/100)}`],w:schritt(`Gewicht mal Preis: ${de(x/10)} · ${de(p/10)} = ${de(p*x/100)}`,`Als Geldbetrag: ${(p*x/100).toFixed(2).replace('.',',')} €`)}}
   const b=Z(21,49),p=Z(12,29),x=R(3,9);return{q:`${x} → ?`,f:`Taxi: ${de(b/10)} € Grundpreis, dazu ${de(p/10)} € je km. Zuordnung: Strecke in km → Preis in €`,chk:[(b+p*x)/10],o:[`${x} → ${z((b+p*x)/10)}`],w:schritt(`Die Kilometer: ${x} · ${de(p/10)} = ${de(p*x/10)}`,`Grundpreis dazu: ${de(p*x/10)} + ${de(b/10)} = ${de((b+p*x)/10)}`)}},
@@ -235,6 +236,97 @@ const KO={
   const n=Z(80,200),a=Z(31,79),b=Z(11,29)*sg(),g=R(1,10)<8?-1:1,L=[n/10,g*a/10,g*b/10],r=(n+g*a+g*b)/10;
   return{q:`${z(n/10)} ${g<0?'−':'+'} (${kette([a/10,b/10])})`,f:'Erst die Klammer auflösen, dann ausrechnen.',o:[`${kette(L)} = ${z(r)}`],w:schritt(g<0?'Minus davor: beide Zeichen drehen sich um.':'Plus davor: alles bleibt.',`Von links: ${kette(L.slice(0,2))} = ${z((n+g*a)/10)}`,`Dann: ${kette([(n+g*a)/10,g*b/10])} = ${z(r)}`)}}
 };
+/* ---------- 7-7: schriftlich untereinander, Rechenweg wie im verlinkten Video ---------- */
+/* a und b sind ganze Zahlen, f = 1, 10 oder 100 verschiebt das Komma. plus = zusammenzaehlen statt abziehen */
+function unter(a,b,f,plus){
+  const nk=f===1?0:f===10?1:2,r=plus?a+b:a-b,st=n=>(n/f).toFixed(nk).replace('.',','),L=Math.max(st(a).length,st(r).length,st(b).length),w=[];
+  if(!plus){const A=(''+a).split('').reverse(),B=(''+b).split('').reverse();let h=0;
+    A.forEach((x,i)=>{const o=+x,u=+(B[i]||0)+h,von=h?`${u} (${B[i]||0} und die geholte 1)`:u;if(!u&&i>=B.length)return;
+      w.push(o<u?`${o} − ${von} geht nicht, also 1 holen: ${10+o} − ${u} = <b>${10+o-u}</b>`:`${o} − ${von} = <b>${o-u}</b>`);h=o<u?1:0})}
+  return`<span class="div"> ${' '.repeat(L-st(a).length)} ${st(a)}\n<u>${plus?'+':'−'}${' '.repeat(L-st(b).length)} ${st(b)} </u>\n ${' '.repeat(L-st(r).length)} <b>${st(r)}</b></span>${w.length?'Von hinten nach vorn: '+w.join('. ')+'.':''}`;
+}
+function schriftlich(f){
+  const art=R(0,2),zahl=()=>f===1?Z(112,889):pick([()=>Z(112,889),()=>Z(12,88)*10])();let a,b;do{a=zahl();b=zahl()}while(a<b+20);
+  const null0=f>1&&(a%10===0||b%10===0)?' Fehlt hinten eine Stelle, schreib eine 0 hin.':'',kom=f>1?` Komma unter Komma.${null0}`:'';
+  if(art===0)return{q:`${z(b/f)} ${t(-a/f)}`,f:'Rechne schriftlich.',o:[z((b-a)/f)],w:schritt(`Es geht mehr weg, als da ist. Das Ergebnis wird also <span class="m">minus</span>.`,`Die größere Zahl nach oben schreiben.${kom}${unter(a,b,f)}`,`Minus davor: ${z((b-a)/f)}`)};
+  if(art===1)return{q:`${z(-a/f)} ${t(-b/f)}`,f:'Rechne schriftlich.',o:[z(-(a+b)/f)],w:schritt(`Schon im Minus, und es geht noch mehr weg. Die Schulden wachsen, also <b>zusammenzählen</b>.${kom}${unter(a,b,f,true)}`,`Minus davor: ${z(-(a+b)/f)}`)};
+  return{q:`${z(-b/f)} ${t(a/f)}`,f:'Rechne schriftlich.',o:[z((a-b)/f)],w:schritt(`Es kommt mehr dazu, als fehlt. Das Ergebnis wird also <span class="p">plus</span>.`,`Umsortieren hilft: ${z(a/f)} ${t(-b/f)}. Jetzt steht die größere Zahl oben.${kom}${unter(a,b,f)}`)};
+}
+function dreiFallen(el){
+  el.innerHTML=`<h2>Drei Fallen beim Untereinanderschreiben</h2><b>1. Die kleinere Zahl steht oben</b><div class="calc">${z(128)} ${t(-463)}</div><p>So herum klappt es nicht. Dreh um, rechne 463 − 128 und setz ein Minus davor.</p>${unter(463,128,1)}<p>Also ${z(-335)}.</p><br><b>2. Beide Zahlen sind minus</b><div class="calc">${z(-128)} ${t(-463)}</div><p>Hier wird <b>zusammengezählt</b>, nicht abgezogen. 128 € Schulden und noch 463 € Schulden sind ${z(-591)}.</p><br><b>3. Verschieden viele Kommastellen</b><div class="calc">${z(7.4)} ${t(-2.65)}</div><p>Komma unter Komma. Aus 7,4 wird 7,40.</p>${unter(740,265,100)}`;
+}
+
+/* ---------- Üben wie in der Klassenarbeit: je Aufgabentyp ein Generator ---------- */
+const ketteK=L=>L.map((n,i)=>i?n<0&&R(0,1)?`+ ${k(n)}`:t(n):z(n)).join(' ');   // manchmal mit Klammer geschrieben: + (−5)
+const summe=L=>Math.round(L.reduce((x,y)=>x+y,0)*1e4)/1e4;
+const versch=(n,a,b,gl)=>{const s=new Set();while(s.size<n)s.add(gl?R(a,b):Z(a,b));return[...s]};
+const neuGemischt=L=>{let M;do M=mische([...L]);while(M.join()===L.join());return M};
+/* Stücke: Zahl oder {g:±1, i:[Zahlen], m:Faktor}. Zeigt den Term, löst Klammer für Klammer auf. */
+function klammern(S){
+  const teil=(s,i)=>typeof s==='number'?(i?t(s):z(s)):`${s.g<0?(i?'− ':'−'):i?'+ ':''}(${kette(s.i)})${s.m?' · '+s.m:''}`,
+    q=S.map(teil).join(' '),flach=S.flatMap(s=>typeof s==='number'?[s]:s.i.map(x=>x*s.g*(s.m||1))),r=summe(flach),pl=flach.filter(x=>x>0),mi=flach.filter(x=>x<0),w=[];
+  S.forEach((s,i)=>{if(typeof s==='number')return;const e=s.i.map(x=>x*s.g*(s.m||1));w.push(s.m?`${teil(s,i)}: beide Zahlen mal ${s.m}${s.g<0?', und wegen Minus die Zeichen drehen':''}. Das gibt ${kette(e)}.`:`${teil(s,i)}: ${s.g<0?'Minus davor, also beide Zeichen drehen':'Plus davor, Klammer einfach weglassen'}. Das gibt ${kette(e)}.`)});
+  w.push(`Ohne Klammern: ${kette(flach)}`);
+  if(pl.length&&mi.length)w.push(`Plus zusammen: ${z(summe(pl))}. Minus zusammen: ${z(summe(mi))}. Ergebnis: ${kette([summe(pl),summe(mi)])} = ${z(r)}`);else w.push(`Zusammen: ${z(r)}`);
+  return{q,flach,r,w};
+}
+/* Kurve durch Punkte, y in Vielfachen von s */
+function kurve(X,Y,s,max,lx,ly){
+  const W=320,H=250,l=40,u=44,o=24,px=i=>l+i*(W-l-12)/(X.length-1),py=y=>H-u-y/max*(H-u-o);let g='';
+  for(let y=0;y<=max;y+=s)g+=`<line x1="${l}" x2="${W-12}" y1="${py(y)}" y2="${py(y)}" stroke="var(--${y?'line':'ink'})"/><text x="${l-6}" y="${py(y)+4}" style="font-size:11px;font-weight:400;text-anchor:end">${y}</text>`;
+  X.forEach((x,i)=>g+=`<line x1="${px(i)}" x2="${px(i)}" y1="${py(0)}" y2="${py(max)}" stroke="var(--${i?'line':'ink'})"/><text x="${px(i)}" y="${H-u+16}" style="font-size:11px;font-weight:400">${x}</text>`);
+  g+=`<polyline points="${Y.map((y,i)=>px(i)+','+py(y)).join(' ')}" fill="none" stroke="var(--plus)" stroke-width="3" stroke-linejoin="round"/>`+Y.map((y,i)=>`<circle cx="${px(i)}" cy="${py(y)}" r="3.5" fill="var(--plus)"/>`).join('');
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph: ${lx} und ${ly}">${g}<text x="${l-30}" y="13" style="font-size:12px;text-anchor:start">${ly}</text><text x="${W-12}" y="${H-8}" style="font-size:12px;text-anchor:end">${lx}</text></svg>`;
+}
+const PROBE=[
+{n:'Kommazahlen malnehmen',th:4,tipp:'Zeichen merken, ohne Komma rechnen, Kommastellen zählen. Fehlen vorn Ziffern, mit Nullen auffüllen.',neu(){
+  let x=sg(),y=sg();if(x>0&&y>0)x=-1;const klein=R(0,1),a=klein?Z(12,98):Z(112,389),sa=klein?4:pick([2,3]),b=klein?R(102,109):Z(12,39),sb=klein?0:1,g=x*y,p=a*b,d=sa+sb,roh=(p/10**d).toFixed(d).replace('.',','),e=Math.floor(b/(klein?100:10))*(klein?100:10);
+  const az=(a/10**sa).toFixed(sa).replace('.',','),A=c(x,x<0?'−'+az:az),K=x<0?`(${A})`:A;
+  return{q:`${K} · ${k(y*b/10**sb)}`,o:[c(g,(g<0?'−':'')+roh.replace(/0+$/,''))],chk:[g*p/10**d,x*a/10**sa*y*b/10**sb],w:schritt(`Zeichen: ${VZ(g)}`,`Ohne Komma: ${a} · ${b} = ${a} · ${e} + ${a} · ${b-e} = ${a*e} + ${a*(b-e)} = ${p}`,`Kommastellen zählen: ${sb?`${sa} und ${sb}, zusammen ${d}`:`${sa}, hinten keine`}. Von rechts ${d} Stellen abzählen: ${roh}${p<10**d?'. Vorn musste mit 0 aufgefüllt werden':''}.`,`Mit Zeichen: ${c(g,(g<0?'−':'')+roh.replace(/0+$/,''))}${p%10?'':' (die Null hinten darf weg)'}`)}}},
+{n:'Kommazahlen teilen, auch gemischt',th:5,tipp:'Bei „geteilt“ und „mal“ in einer Aufgabe immer von links nach rechts rechnen.',neu(){
+  let x=sg(),y=sg();if(x>0&&y>0)x=-1;const g=x*y,B=pick([2,3,4,6,7,8,9,12]);
+  if(R(0,1)){const Q=Z(112,495),a=Q*B;return{q:`${k(x*a/1000)} : ${k(y*B/10)}`,o:[z(g*Q/100)],chk:[g*Q/100,x*a/1000/(y*B/10)],w:schritt(`Zeichen: ${VZ(g)}`,`Hinten das Komma wegschieben, vorn genauso weit: ${de(a/1000)} : ${de(B/10)} wird zu ${de(a/100)} : ${B}`,`Ohne Komma rechnen: ${a} : ${B} = ${Q}${teilen(a,B).bild}${a%10?`${de(a/100)} hat zwei Kommastellen, also auch das Ergebnis: ${de(Q/100)}`:`Aus ${de(a/100)} wurde mit zwei Kommastellen ${a}, also hat auch das Ergebnis zwei: ${de(Q/100)}`}`,`Mit Zeichen: ${z(g*Q/100)}`)}}
+  const Q=Z(12,39),C=R(2,9),a=Q*B;return{q:`${k(x*a/100)} : ${k(y*B/10)} · ${z(C/10)}`,o:[z(g*Q*C/100)],chk:[g*Q*C/100,x*a/100/(y*B/10)*C/10],w:schritt(`Von links, also zuerst geteilt: ${k(x*a/100)} : ${k(y*B/10)}`,`Komma schieben: ${de(a/10)} : ${B} = ${de(Q/10)}. ${VZ(g)} Zwischenergebnis: ${z(g*Q/10)}`,`Dann mal: ${k(g*Q/10)} · ${z(C/10)} = ${z(g*Q*C/100)}`,`<b>Falle:</b> Nicht zuerst ${de(B/10)} · ${de(C/10)} rechnen. Das wäre eine andere Aufgabe.`)}}},
+{n:'Gleichwertig oder nicht?',th:8,tipp:'Kreise jede Zahl mit dem Zeichen davor ein. Dann vergleichst du nur noch die Kreise.',neu(){
+  const L=versch(5,11,49).map(x=>x*sg());if(L.every(x=>x>0))L[1]*=-1;const ok=mische([1,0,pick([0,1]),pick([0,1])]),E=ok.map(o=>{const M=neuGemischt(L);let j=-1;if(!o){j=R(0,4);M[j]*=-1}return{o,M,j}}),B='abcd';
+  return{q:ketteK(L),f:'Welche der vier Terme haben <b>nicht</b> denselben Wert?',zus:`<div class="note">${E.map((e,i)=>`<b>${B[i]})</b> ${ketteK(e.M)}`).join('<br>')}</div>`,o:['Nicht gleichwertig: '+E.map((e,i)=>e.o?'':B[i]+')').filter(Boolean).join(' ')],chk:E.map(e=>[summe(e.M),summe(L),e.o]),art:'gleich',w:`${E.map((e,i)=>`<b>${B[i]})</b> ${e.o?'Passt. Nur umsortiert, alle Zeichen sind mitgezogen.':`Passt nicht. Aus ${z(-e.M[e.j])} wurde ${z(e.M[e.j])}.`}`).join('<br>')}<br><b>Wert zur Kontrolle:</b> ${kette(L)} = ${z(summe(L))}`}}},
+{n:'Summanden geschickt vertauschen',th:8,tipp:'Erst Paare suchen, die glatt werden. Das Zeichen zieht immer mit um.',neu(){
+  const kom=R(0,1),f=kom?10:1,s1=kom?pick([40,50,60,100]):pick([50,60,100]),s2=kom?pick([70,80,90,120]):pick([70,80,40]),a=Z(11,s1-11),b=Z(11,s2-11),r=(s1-s2)/f;let L;do L=mische([a/f,(s1-a)/f,-b/f,-(s2-b)/f]);while(L[0]>0===L[1]>0);
+  return{q:ketteK(L),f:'Rechne geschickt.',o:[z(r)],chk:[r,summe(L)],w:schritt(`Das erste Paar: ${kette([a/f,(s1-a)/f])} = ${z(s1/f)}`,`Das zweite Paar: ${kette([-b/f,-(s2-b)/f])} = ${z(-s2/f)}`,`Zusammen: ${kette([s1/f,-s2/f])} = ${z(r)}`)}}},
+{n:'Die fehlende Zahl',th:8,tipp:'Streiche alles, was auf beiden Seiten steht. Was übrig bleibt, fehlt.',neu(){
+  const L=versch(4,2,19,1).map(x=>x*sg());if(L.every(x=>x>0))L[0]*=-1;const M=neuGemischt(L),j=R(0,3),vor=M.map((x,i)=>i===j?(i?'+ ':'')+'<b>?</b>':i?t(x):z(x)).join(' '),l=R(0,1),A=ketteK(L);
+  return{q:l?`${vor}<br>= ${A}`:`${A}<br>= ${vor}`,f:'Welche Zahl muss für das Fragezeichen stehen, damit beide Seiten gleich sind?',o:[`? = ${z(M[j])}`],chk:[summe(M),summe(L)],w:schritt(`Auf beiden Seiten stehen ${M.filter((_,i)=>i!==j).map(z).join(' und ').replace(' und ',', ')}. Streichen.`,`Übrig bleibt nur ${z(M[j])}. Das ist die fehlende Zahl${M[j]<0?`, mit Klammer geschrieben: + ${k(M[j])}`:''}.`,`Probe: Beide Seiten ergeben ${z(summe(L))}.`)}}},
+{n:'Paare, die sich aufheben',th:8,tipp:'Eine Zahl und ihre Gegenzahl ergeben zusammen 0, zum Beispiel 7 und −7.',neu(){
+  const P=versch(3,3,24,1),rest=R(0,2)?R(25,39)*sg():0,L=neuGemischt([...P,...P.map(x=>-x),...(rest?[rest]:[])]);
+  return{q:kette(L),f:'Finde Paare mit der Summe 0.',o:[z(rest)],chk:[rest,summe(L)],w:schritt(...P.map(x=>`${kette([x,-x])} = 0`),rest?`Übrig bleibt ${z(rest)}.`:'Alles hebt sich auf, also 0.')}}},
+{n:'Distributivgesetz: in beide Richtungen',th:6,tipp:'Steht eine Klammer da? Dann jede Zahl darin malnehmen. Steckt dieselbe Zahl in allen Teilen? Dann nach vorn holen.',neu(){
+  const art=R(0,3),a=(R(0,2)?R(3,9):pick([1.5,2.5,0.5]))*sg();
+  if(!art){const b=pick([10,20,30,100]),d=pick([2,4,-2,-4]),h=R(0,1),r=a*(b+d);return{q:h?`(${kette([b,d])}) · ${k(a)}`:`${a<0?z(a):z(a)} · (${kette([b,d])})`,f:'Löse die Klammer auf und rechne aus.',o:[z(r)],chk:[r,a*b+a*d],w:schritt(`${k(a)} · ${z(b)} = ${z(a*b)}`,`${k(a)} · ${k(d)} = ${z(a*d)}`,`Zusammen: ${kette([a*b,a*d])} = ${z(r)}${h?'<br>Ob die Zahl vor oder hinter der Klammer steht, ist egal.':''}`)}}
+  if(art===3){const s=pick([20,30,100]),x=R(3,9),y=R(3,9),u=s-x-y;return{q:`${k(a)} · ${u} + ${k(a)} · ${x} + ${k(a)} · ${y}`,f:'Rechne geschickt.',o:[z(a*s)],chk:[a*s,a*u+a*x+a*y],w:schritt(`${k(a)} steckt in allen drei Teilen: ${k(a)} · (${u} + ${x} + ${y})`,`In der Klammer: ${s}`,`${k(a)} · ${s} = ${z(a*s)}`)}}
+  const mi=art===2,s=pick([10,20,100]),y=mi?R(3,48):R(1,s-1),x=mi?s+y:s-y,h=R(0,1);return{q:`${k(a)} · ${x} ${mi?'−':'+'} ${h?`${y} · ${k(a)}`:`${k(a)} · ${y}`}`,f:'Rechne geschickt.',o:[z(a*s)],chk:[a*s,mi?a*x-a*y:a*x+a*y],w:schritt(`${k(a)} steckt in beiden Teilen${h?' (einmal vorn, einmal hinten, das ist egal)':''}: ${k(a)} · (${x} ${mi?'−':'+'} ${y})`,`In der Klammer: ${s}`,`${k(a)} · ${s} = ${z(a*s)}`)}}},
+{n:'Plus- und Minusklammern auflösen',th:9,tipp:'Schau vor jede Klammer einzeln. Plus: weglassen. Minus: alle Zeichen drehen.',neu(){
+  const art=R(0,4),a=R(6,19),b=R(3,15),d=R(2,12),g=sg();
+  const S=[()=>[{g,i:[a,-b-a]},a],()=>[a+pick([10,20]),{g:-1,i:[a,-b]}],()=>[-a,{g:-1,i:[b,-a]},d],()=>[-a,{g:-1,i:[b,-d]},{g:1,i:[100,-R(2,4)],m:R(3,8)}],()=>{const h=R(1,4)+.5,j=R(5,9)+.5;return[-h,{g:1,i:[j,-R(2,4)]},{g:-1,i:[h,10+pick([.5,1.5,2.5])]}]}][art](),K=klammern(S);
+  return{q:K.q,f:'Löse die Klammern auf und rechne geschickt.',o:[z(K.r)],chk:[K.r,summe(S.map(s=>typeof s==='number'?s:s.g*summe(s.i)*(s.m||1)))],w:schritt(...K.w)}}},
+{n:'Selbst einen Term erfinden',th:9,tipp:'Nimm kleine Zahlen. Wenn beide Wege dasselbe ergeben, stimmt dein Term.',neu(){
+  const a=R(20,40),b=R(5,12),d=R(2,9),e=R(2,9),S=[a,{g:-1,i:[b,-d]},e],K=klammern(S);
+  return{q:'… − ( … ) …',f:'Erfinde einen Term mit mindestens vier Zahlen und einer Minusklammer. Rechne ihn auf zwei Wegen aus: erst die Klammer, dann noch einmal mit aufgelöster Klammer.',o:['Zum Beispiel:<br>'+K.q],chk:[K.r,a-(b-d)+e],w:schritt(`Erst die Klammer: ${kette([b,-d])} = ${z(b-d)}. Dann ${z(a)} − ${k(b-d)} ${t(e)} = ${z(K.r)}`,`Klammer auflösen: ${kette(K.flach)} = ${z(K.r)}`,'Beide Wege ergeben dasselbe. Bei deinem Term muss das auch so sein.')}}},
+{n:'Einen Graphen ablesen',th:10,tipp:'Wert gesucht? Unten starten, hoch zur Linie, nach links. Zeitpunkt gesucht? Links starten, waagerecht zur Linie, nach unten.',neu(){
+  const [was,lx,ly,x0,dx,s,ein,vz]=pick([['So schnell fährt ein Bus.','Zeit in min','km/h',0,5,10,'km/h',x=>`nach ${x} min`],['So viele Leute sind im Schwimmbad.','Uhrzeit','Besucher',10,1,50,'Besucher',x=>`um ${x} Uhr`],['So viel Wasser ist in einer Regentonne.','Zeit in Stunden','Liter',0,1,20,'Liter',x=>`nach ${x} Stunden`]]);
+  const X=Array.from({length:9},(_,i)=>x0+i*dx),i1=R(2,3),i2=R(6,7),S=3,m=R(i1+1,i2-1),Y=X.map((_,i)=>i===i1||i===i2?S:i===m?6:i>i1&&i<i2?R(4,5):R(0,2)).map(y=>y*s),i=pick([0,1,m+1,8].filter(j=>j!==m)),d=(i2-i1)*dx,eh=x0?'Stunden':lx.includes('min')?'min':'Stunden',T=x=>vz(x),gr=x=>x[0].toUpperCase()+x.slice(1);
+  return{f:was,q:kurve(X,Y,s,7*s,lx,ly),zus:`<b>a)</b> Wie groß ist der Wert ${T(X[i])}?<br><b>b)</b> Wann ist der Wert am größten, und wie groß ist er?<br><b>c)</b> Wann steigt die Linie über ${S*s} ${ein}? Wann fällt sie wieder darunter?<br><b>d)</b> Wie lange war der Wert über ${S*s} ${ein}?`,o:[`a) ${Y[i]} ${ein}<br>b) ${T(X[m])}, ${Y[m]} ${ein}<br>c) ${T(X[i1])} und ${T(X[i2])}<br>d) ${d} ${eh}`],art:'graph',chk:[Y,S*s,i1,i2,m],w:`<b>a)</b> Unten die ${X[i]} suchen, senkrecht zur Linie, dann nach links: ${Y[i]}.<br><b>b)</b> Den höchsten Punkt suchen. Nach unten abgelesen: ${X[m]}. Nach links abgelesen: ${Y[m]}.<br><b>c)</b> Links die ${S*s} suchen und waagerecht nach rechts gehen. Die Linie wird zweimal getroffen: ${T(X[i1])} auf dem Weg nach oben, ${T(X[i2])} auf dem Weg nach unten.<br><b>d)</b> Vom ersten bis zum zweiten Treffer: ${X[i2]} − ${X[i1]} = ${d} ${eh}.`}}},
+{n:'Vom Text zur Vorschrift, mit Tabelle und Graph',th:11,tipp:'Was ist am Anfang da? Das steht hinten. Was ändert sich jedes Mal? Das steht vor dem x.',neu(){
+  const art=R(0,2),a=R(2,6),b=art===2?a*R(11,15):pick([5,10,15,20,30]),m=art===2?-a:a,xs=art===2?[1,2,3,5,10]:[1,2,3,5,10,50],fn=x=>m*x+b;
+  const [txt,lx,ly]=[[`In deiner Spardose sind ${b} €. Jede Woche kommen ${a} € dazu.`,'Wochen','Geld in €'],[`Eine Pflanze ist ${b} cm hoch. Jede Woche wächst sie ${a} cm.`,'Wochen','Höhe in cm'],[`Auf einer Karte sind ${b} €. Jede Fahrt kostet ${a} €.`,'Fahrten','Guthaben in €']][art],y1=Math.ceil(Math.max(b,fn(6))/10)*10,ys=y1>40?10:5;
+  return{f:txt,q:tabelle(lx,ly,xs,xs.map(()=>null)),zus:`<b>a)</b> Fülle die Tabelle aus.<br><b>b)</b> Schreibe die Zuordnung mit Pfeil.<br><b>c)</b> Zeichne den Graphen.<br><b>d)</b> Stelle die Vorschrift auf: y = …`,o:[`y = ${z(m)} · x ${t(b)}`],art:'regel',chk:[m,b,xs.map(fn)],w:`<b>a)</b>${tabelle(lx,ly,xs,xs.map(fn))}Zum Beispiel für ${xs[3]}: ${z(m)} · ${xs[3]} ${t(b)} = ${z(fn(xs[3]))}<br><b>b)</b> ${lx} → ${ly}, also ${regel(m,b)}<br><b>c)</b> Punkte aus der Tabelle eintragen. Bei 0 beginnt der Graph bei ${b}, nicht im Nullpunkt.${plot(fn,{x0:0,x1:6,y0:0,y1,ys,h:230,linie:art===1})}<span class="soft">Nach rechts: ${lx}. Nach oben: ${ly}. ${art===1?'Die Linie passt, denn die Pflanze wächst auch zwischendurch.':'Eigentlich gibt es nur Punkte. Viele verbinden sie trotzdem, damit man den Verlauf sieht. Im Zweifel so machen wie im Heft.'}</span><br><b>d)</b> Am Anfang ${b}, das steht hinten. Jedes Mal ${a} ${m<0?'weniger':'mehr'}, das steht vor dem x: y = ${z(m)} · x ${t(b)}. Mit Pfeil ist es dasselbe: ${regel(m,b)}`}}}
+];
+function probe(el,i,alt){   // alt = vorige Aufgabe
+  const P=PROBE[i],a=alt||P.neu(),vor=alt?null:el.jetzt;el.jetzt=a;
+  el.innerHTML=`<h2>${i+1}. ${P.n}</h2><p class="soft">${P.tipp}</p>${a.f?`<p>${a.f}</p>`:''}<div class="calc">${a.q}</div>${a.zus?`<p>${a.zus}</p>`:''}<details class="loes"><summary>Lösung zeigen</summary><div class="calc">${a.o[0]}</div><p>${a.w}</p></details><p class="wechsel">${vor?'<button class="vor">← Vorige</button>':`<button class="vor th">Thema 7-${P.th}</button>`}<button class="neu">Nächste Aufgabe →</button></p>`;
+  const L=el.querySelector('.loes');L.ontoggle=()=>{L.querySelector('summary').textContent=L.open?'Lösung verstecken':'Lösung zeigen'};
+  el.querySelector('.vor').onclick=()=>{if(!vor)return seite(P.th);probe(el,i,vor);el.querySelector('.loes summary').focus()};
+  el.querySelector('.neu').onclick=()=>{probe(el,i);el.querySelector('.neu').focus()};
+}
 const STUFEN={Leicht:A,Schwer:S,Komma:KO};let stufe='Leicht';
 function uebung(el,ids,nurKomma,alt){   // alt = vorige Aufgabe, wenn man zurueckgeht
   const a=alt?alt.a:STUFEN[nurKomma?'Komma':stufe][pick(ids)](),vor=alt?null:el.jetzt;
@@ -361,7 +453,7 @@ function regelMaschine(el){
     el.querySelector('.aus').innerHTML=`<div class="calc">${regel(a,b)}</div>${tabelle('x','Wert',xs,xs.map(x=>a*x+b))}${plot(x=>a*x+b,{x0:-5,x1:5,y0:-10,y1:10,ys:2,h:260})}<div class="note">${a>0?`Jeder Schritt nach rechts: ${z(a)} nach oben.`:a<0?`Jeder Schritt nach rechts: ${abs(a)} nach <span class="m">unten</span>.`:'Mal 0: Es kommt immer dasselbe heraus.'} Bei x = 0 steht genau die Zahl dahinter: ${z(b)}.</div>`};
   I.forEach(i=>i.oninput=zeig);zeig();
 }
-const TEILE={7:[zweiWege],10:[fuenfArten],11:[regelMaschine],K:[kommaMal,kommaGeteilt],4:[e=>maschine(e,false),muster],5:[e=>maschine(e,true)],6:[flaeche,e=>schritte(e)],8:[chips],9:[klammer]};
+const TEILE={7:[dreiFallen,zweiWege],10:[fuenfArten],11:[regelMaschine],K:[kommaMal,kommaGeteilt],4:[e=>maschine(e,false),muster],5:[e=>maschine(e,true)],6:[flaeche,e=>schritte(e)],8:[chips],9:[klammer]};
 const MEHR={   // Beispiel mit grossen Zahlen und mit Komma je Thema
 7:[`${z(-38)} ${t(-47)}`,`Du bist schon im Minus und gehst weiter runter: ${z(-38)} ${t(-40)} = ${z(-78)}, dann ${z(-78)} ${t(-7)} = ${z(-85)}.`,`${z(5.3)} ${t(-1.9)}`,`Glatt 2 abziehen: ${z(5.3)} ${t(-2)} = ${z(3.3)}. Das war 0,1 zu viel: ${z(3.3)} ${t(0.1)} = ${z(3.4)}.`],
 10:['Taxi: 4 € Grundpreis, 2 € je km<br>? → 30','Rückwärts rechnen: 30 − 4 = 26, dann 26 : 2 = 13. Für 30 € kommst du 13 km weit.','1 kg Äpfel: 2,40 €<br>1,5 → ?',`1,5 · 2,4 = ${z(3.6)}. Also 3,60 €.`],
@@ -373,10 +465,10 @@ const MEHR={   // Beispiel mit grossen Zahlen und mit Komma je Thema
 9:[`${z(50)} − (${z(24)} ${t(-9)}) − (${z(-13)} ${t(6)})`,`Beide Klammern haben ein Minus davor, also überall drehen: ${z(50)} ${t(-24)} ${t(9)} ${t(13)} ${t(-6)} = ${z(42)}.`,`${z(12.5)} − (${z(4.8)} ${t(-2.3)})`,`${z(12.5)} ${t(-4.8)} ${t(2.3)} = ${z(10)}. Gleiche Regel, nur mit Komma.`]
 };
 const HILFE={
-7:{bild:`Du hast 50 € und kaufst etwas für 19 €. Du zahlst mit einem Zwanziger: 50 − 20 = 30. Du hast 1 € zu viel gegeben, also bekommst du ihn <b>zurück</b>: 30 + 1 = ${z(31)}.<br><br><b>Die Falle:</b> Viele rechnen 50 − 20 − 1 = 29. Dann hättest du 21 € bezahlt.`,
- sag:'Frag dich nach dem ersten Schritt: Habe ich zu viel oder zu wenig abgezogen? Zu viel: zurückgeben. Zu wenig: weiter abziehen.',
- frag:[['Wie rechnest du 84 − 37 geschickt?',`${z(84)} ${t(-40)} = ${z(44)}, dann ${z(44)} ${t(3)} = ${z(47)}`],['Ist 30 − 10 − 5 dasselbe wie 30 − (10 − 5)?',`Nein. Ohne Klammer von links: ${z(15)}. Mit Klammer: 30 − 5 = ${z(25)}.`]],
- hakt:[['63 − 28 = 63 − 30 − 2 ist falsch','Mit 30 wurden 2 zu viel abgezogen. Die 2 müssen wieder dazu.'],['63 − 28 = 63 − 20 + 8 ist falsch','Die 28 besteht aus 20 und 8. Beide müssen weg, also auch minus 8.'],['30 − 10 − 5 von hinten gerechnet','Bei mehreren Minus immer von links nach rechts. Oder erst alles zusammenzählen, was weg muss: 30 − 15.']]},
+7:{bild:`Du hast 28 € und willst etwas für 63 € kaufen. Es fehlen dir 35 €, also ${z(28)} ${t(-63)} = ${z(-35)}. Untereinander schreiben klappt nur mit der <b>größeren Zahl oben</b>: 63 − 28 = 35. Das Minus setzt du danach davor.<br><br><b>Oft geht es auch im Kopf, in zwei Schritten:</b> Du hast 50 € und kaufst etwas für 19 €. Du zahlst mit einem Zwanziger: 50 − 20 = 30. Du hast 1 € zu viel gegeben, also bekommst du ihn <b>zurück</b>: 30 + 1 = ${z(31)}.<br><br><b>Die Falle:</b> Viele rechnen 50 − 20 − 1 = 29. Dann hättest du 21 € bezahlt.`,
+ sag:'Vor dem Rechnen entscheide ich: Wird es plus oder minus? Dann schreibe ich die größere Zahl nach oben.',
+ frag:[['Was steht bei 145 − 390 oben?',`Die 390. 390 − 145 = 245, Minus davor: ${z(-245)}`],['Wie rechnest du 84 − 37 geschickt?',`${z(84)} ${t(-40)} = ${z(44)}, dann ${z(44)} ${t(3)} = ${z(47)}`],['Ist 30 − 10 − 5 dasselbe wie 30 − (10 − 5)?',`Nein. Ohne Klammer von links: ${z(15)}. Mit Klammer: 30 − 5 = ${z(25)}.`]],
+ hakt:[['Oben steht die kleinere Zahl','Dann klappt das Holen nicht mehr, oder es kommt Unsinn heraus. Umdrehen und am Ende Minus davor.'],['−38 − 47 = −9 ist falsch','Da wurde abgezogen. Zwei Minusbeträge wachsen zusammen: −85.'],['Die geholte 1 vergessen','Wer sich 1 holt, muss sie bei der nächsten Stelle mit abziehen.'],['63 − 28 = 63 − 30 − 2 ist falsch','Mit 30 wurden 2 zu viel abgezogen. Die 2 müssen wieder dazu.'],['63 − 28 = 63 − 20 + 8 ist falsch','Die 28 besteht aus 20 und 8. Beide müssen weg, also auch minus 8.'],['30 − 10 − 5 von hinten gerechnet','Bei mehreren Minus immer von links nach rechts. Oder erst alles zusammenzählen, was weg muss: 30 − 15.']]},
 10:{bild:`An der Eisdiele hängt jede Anzahl Kugeln mit einem Preis zusammen. Das ist eine Zuordnung: <b>Anzahl Kugeln → Preis</b>.<br><br><b>Text:</b> Eine Kugel kostet 2 €.<br><b>Pfeil:</b> 3 → 6, gelesen „zur 3 gehört die 6“.<br><b>Tabelle:</b> Oben die Anzahl, darunter der Preis.<br><b>Diagramm:</b> Für jeden Wert eine Säule.<br><b>Graph:</b> Punkte im Koordinatensystem, manchmal mit Linie.`,
  sag:'Was vor dem Pfeil steht, kommt in der Tabelle nach oben und im Graphen nach unten auf die waagerechte Achse.',
  frag:[['Wann darf man die Punkte zu einer Linie verbinden?','Wenn auch Werte dazwischen Sinn ergeben. Eine Kerze brennt auch nach 1,5 Stunden. Halbe Eiskugeln gibt es nicht.'],['Was bedeutet der Punkt (3 | 6) beim Eis?','3 Kugeln kosten 6 €. Erst nach rechts, dann nach oben.']],
@@ -423,7 +515,7 @@ K:`Vorsicht bei kleinen Zahlen: 0,3 · 0,2 ist <b>nicht</b> 0,6, sondern ${z(0.0
 };
 
 const VIDEO={   // Lehrerschmidt, Titel und Inhalt geprüft am 20.12.2026
-7:[['6OAbTKruL84','Rationale Zahlen subtrahieren','7:59','Minusrechnen am Zahlenstrahl, auch unter die Null: 7 − 5, dann 5 − 7, dann −7 − 3.']],
+7:[['9p5UnWDUEgA','Schriftlich subtrahieren mit Kommazahlen','5:37','Komma unter Komma, dann Stelle für Stelle mit „1 holen“: 17,1 − 9,3 und schwerer. Ohne negative Zahlen.'],['6OAbTKruL84','Rationale Zahlen subtrahieren','7:59','Minusrechnen am Zahlenstrahl, auch unter die Null: 7 − 5, dann 5 − 7, dann −7 − 3.']],
 10:[['y-PT_Dr3qIA','Proportionale Zuordnung','6:33','Das Eis-Beispiel mit Tabelle und Graph. Er trägt die Achsen andersherum ein als hier, das geht auch.'],['fxyZhe8bVyI','Koordinatensystem mit negativem Bereich','11:41','Punkte richtig eintragen, auch mit negativen Zahlen.']],
 11:[['D4C3ndCtqao','Lineare Funktion: Wertetabelle berechnen','6:22','Zahlen für x einsetzen und die Tabelle füllen. Er schreibt y = x + 1, das ist dasselbe wie x → x + 1.']],
 K:[['3rjD1HkbZKg','Multiplizieren mit Kommazahlen','6:44','Rechnen, als gäbe es kein Komma, dann Kommastellen zählen. Beispiele: 12 · 1,3 und 8,3 · 1,4.'],['CjcwkeOPuOQ','Kommazahl durch Kommazahl teilen','5:34','Zeigt den Trick mit dem Verschieben: aus 25,1 : 0,5 wird 251 : 5.']],
@@ -441,8 +533,12 @@ function seite(id){
   const card=(fn,cl='')=>{const d=document.createElement('section');d.className='card '+cl;M.append(d);fn(d)};
   if(id==='Start'){
     M.innerHTML=`<h1>Mathetest Klasse 7</h1><p>Negative Zahlen und Zuordnungen: kurz erklärt, mit Videos und immer neuen Übungsaufgaben samt Lösungsweg. Allein, zu zweit oder mit den Eltern.</p><p class="soft">Farben: <span class="p">blau ist plus</span>, <span class="m">orange ist minus</span>. Tippe auf ein Thema.</p>`+Object.keys(T).map(n=>`<button class="over" data-n="${n}"><b>${nm(n)}${n==='K'?':':''} ${T[n].name}</b>${T[n].kurz}<br>${T[n].bsp}</button>`).join('');
+    M.querySelector('.over').insertAdjacentHTML('beforebegin','<button class="over go" data-n="P"><b>Üben wie in der Klassenarbeit</b>Alle Aufgabentypen der Reihe nach, mit Lösungsweg. Immer neue Zahlen.</button><p class="soft">Oder erst ein Thema anschauen:</p>');
     M.querySelectorAll('.over').forEach(b=>b.onclick=()=>seite(b.dataset.n));
     card(d=>uebung(d,[4,5,6,7,8,9,10,11]));
+  }else if(id==='P'){
+    M.innerHTML='<h1>Üben wie in der Klassenarbeit</h1><p>Von jedem Aufgabentyp eine. Erst auf Papier rechnen, dann die Lösung aufklappen. Klappt ein Typ zweimal hintereinander, weiter zum nächsten.</p>';
+    PROBE.forEach((_,i)=>card(d=>probe(d,i)));
   }else{
     M.innerHTML=`<h1>${id==='K'?'':nm(id)+' '}${T[id].name}</h1><p class="kurz">${T[id].kurz}</p><div class="calc">${T[id].bsp}</div>`;
     const h=HILFE[id];
