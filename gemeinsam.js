@@ -44,10 +44,12 @@ function uebung(el,themen,alt){   // alt = vorige Aufgabe, wenn man zurückgeht
   const S=Object.keys(themen[0].auf).filter(x=>themen.every(t=>t.auf[x]));
   if(!S.includes(stufe))stufe=S[0];
   if(alt)stufe=alt.stufe;
-  const a=alt?alt.a:pick(themen).auf[stufe](),vor=alt?null:el.jetzt;
-  el.jetzt={a,stufe};
-  el.innerHTML=`<h2>${themen.length>1?'Gemischte Aufgabe':'Aufgabe'} zum Üben</h2><p class="soft">Erst auf Papier rechnen, dann die Lösung aufklappen. Zu zweit: Einer rechnet laut, der andere schaut nach.</p><div class="stufen">${S.map(x=>`<button data-s="${x}" class="${x===stufe?'go':''}" aria-pressed="${x===stufe}">${x}</button>`).join('')}</div><p>${a.f}</p>${a.q?`<div class="calc">${a.q}</div>`:''}<details class="loes"><summary>Lösung zeigen</summary><div class="calc">${a.o}</div>${a.w}</details><p class="wechsel">${vor?'<button class="vor">← Vorige Aufgabe</button>':''}<button class="neu">Nächste Aufgabe →</button></p>`;
+  const T=alt?alt.T:pick(themen),a=alt?alt.a:T.auf[stufe](),vor=alt?null:el.jetzt;
+  el.jetzt={a,stufe,T};
+  const nr=themen.indexOf(T)+1;   // gemischt stehen alle Themen in Seitenreihenfolge, die Nummer ist also die Adresse
+  el.innerHTML=`<h2>${themen.length>1?'Gemischte Aufgabe':'Aufgabe'} zum Üben</h2><p class="soft">Erst auf Papier rechnen, dann die Lösung aufklappen. Zu zweit: Einer rechnet laut, der andere schaut nach.</p><div class="stufen">${S.map(x=>`<button data-s="${x}" class="${x===stufe?'go':''}" aria-pressed="${x===stufe}">${x}</button>`).join('')}</div><p>${a.f}</p>${a.q?`<div class="calc">${a.q}</div>`:''}<details class="loes"><summary>Lösung zeigen</summary><div class="calc">${a.o}</div>${a.w}</details>${themen.length>1?`<p class="row"><button class="erkl">Erklärung ansehen: ${nr}. ${T.name}</button></p>`:''}<p class="wechsel">${vor?'<button class="vor">← Vorige Aufgabe</button>':''}<button class="neu">Nächste Aufgabe →</button></p>`;
   const L=el.querySelector('.loes');L.ontoggle=()=>{L.querySelector('summary').textContent=L.open?'Lösung verstecken':'Lösung zeigen'};
+  if(themen.length>1)el.querySelector('.erkl').onclick=()=>{location.hash='#'+nr};
   if(vor)el.querySelector('button.vor').onclick=()=>{uebung(el,themen,vor);el.querySelector('.loes summary').focus()};
   el.querySelector('button.neu').onclick=()=>{uebung(el,themen);el.querySelector('button.neu').focus()};
   el.querySelectorAll('.stufen button').forEach(b=>b.onclick=()=>{stufe=b.dataset.s;el.jetzt=null;uebung(el,themen);el.querySelector(`[data-s="${stufe}"]`).focus()});
