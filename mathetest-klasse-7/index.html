@@ -177,7 +177,7 @@ const S={4:schwer4,
   if(art===0)return schrittweise(R(310,890),R(1,2)*100+R(88,99),100);
   if(art===1)return schrittweise(-R(13,58),Z(22,69),10);
   if(art===2){const n=R(12,39),m=n+Z(13,48);return{q:`${z(n)} ${t(-m)}`,f:'Rechne in zwei Schritten.',o:[z(n-m)],w:schritt(`Erst bis zur Null: ${z(n)} ${t(-n)} = 0`,`Von ${m} fehlen noch ${m} − ${n} = ${m-n}. Die gehen unter die Null: ${z(n-m)}`)}}
-  const n=-R(21,59),m=Z(12,79);return{q:`${z(n)} − (${z(-m)})`,f:'Achtung, zwei Minus hintereinander.',o:[z(n+m)],w:schritt(`Minus und minus direkt hintereinander wird plus: ${z(n)} ${t(m)}`,`Schulden werden gestrichen: ${z(n)} ${t(m)} = ${z(n+m)}`)}},
+  const n=-R(21,59),m=Z(12,79);return{q:`${z(n)} − (${z(-m)})`,f:'Achtung, zwei Minus hintereinander.',o:[z(n+m)],w:schritt(`Nur die zwei Zeichen direkt hintereinander ansehen: − (− wird zu +. Denn ${m} € Schulden wegnehmen ist wie ${m} € bekommen. Neue Aufgabe: ${z(n)} ${t(m)}`,`Jetzt normal rechnen: ${z(n)} ${t(m)} = ${z(n+m)}`,`Achtung: Das ist nicht die Regel vom Malnehmen. Ob das Ergebnis plus oder minus ist, zeigt erst das Ausrechnen. Hier ${n+m>0?`sind mehr Schulden weg, als da waren, also plus.`:n+m?`bleiben noch Schulden übrig, also minus.`:`sind genau alle Schulden weg, also 0.`}`)}},
 10(){
   const art=R(0,2);
   if(!art){const b=R(3,9),p=R(2,6),x=R(4,12),y=R(13,20);return{q:`${x} → ?<br>? → ${b+p*y}`,f:`Taxi: ${b} € Grundpreis, dazu ${p} € je km. Zuordnung: Strecke in km → Preis in €`,chk:[b+p*x,y],o:[`${x} → ${z(b+p*x)}<br>${y} → ${z(b+p*y)}`],w:schritt(`Vorwärts: ${p} · ${x} + ${b} = ${p*x+b}`,`Rückwärts, erst den Grundpreis weg: ${b+p*y} − ${b} = ${p*y}`,`Dann teilen: ${p*y} : ${p} = ${y}. Also ${y} km.`)}}
@@ -414,7 +414,7 @@ const FALLE={
 10:`Zu jedem ersten Wert darf nur <b>ein</b> zweiter gehören. Umgekehrt ist es egal: Zwei Kinder können gleich groß sein.`,
 11:`In vielen Büchern und Videos steht y = 2x + 3 statt x → 2 · x + 3. Gemeint ist dasselbe.`,
 K:`Vorsicht bei kleinen Zahlen: 0,3 · 0,2 ist <b>nicht</b> 0,6, sondern ${z(0.06)}. Zwei Kommastellen, also vorn mit 0 auffüllen.`,
-4:`Die Regel gilt nur für <b>mal</b> und <b>geteilt</b>. Bei plus nicht: ${z(-3)} ${t(-4)} = ${z(-7)}, nicht +7.`,
+4:`„Gleiche Zeichen, also ist das Ergebnis plus“ gilt nur für <b>mal</b> und <b>geteilt</b>. Beim Zusammenrechnen nicht: ${z(-3)} ${t(-4)} = ${z(-7)}, nicht +7.<br><br><b>Nicht verwechseln:</b> Stehen zwei Minus <b>direkt hintereinander</b>, werden nur diese beiden Zeichen zu einem Plus: ${z(-3)} − (${z(-4)}) = ${z(-3)} ${t(4)} = ${z(1)}. Das Ergebnis kann trotzdem minus sein: ${z(-9)} − (${z(-4)}) = ${z(-9)} ${t(4)} = ${z(-5)}.`,
 5:`Durch 0 darf man nie teilen. Andersherum geht es: 0 : ${k(-5)} = 0.`,
 6:`Nicht nur die erste Zahl malnehmen! ${z(4)} · (${z(10)} ${t(3)}) ist <b>nicht</b> 40 + 3.`,
 8:`Das Zeichen nicht liegen lassen! ${z(5)} ${t(-8)} ist <b>nicht</b> 8 − 5, sondern ${z(-8)} ${t(5)}.<br><br>Bei reinem <b>Mal</b> geht Tauschen auch: ${k(-4)} · 7 · ${k(-25)} = ${k(-4)} · ${k(-25)} · 7 = ${z(100)} · 7 = ${z(700)}`,
