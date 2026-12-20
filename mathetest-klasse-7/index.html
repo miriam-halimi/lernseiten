@@ -58,6 +58,7 @@ svg text{fill:var(--ink);font:700 15px system-ui,sans-serif;text-anchor:middle}
 .div{display:block;white-space:pre;font:1.15rem/1.45 Consolas,'Roboto Mono',monospace;background:var(--bg);border-radius:12px;padding:10px 14px;margin:8px 0;width:fit-content;max-width:100%;overflow-x:auto}.div u{text-underline-offset:4px}.div i{font-style:normal;font-weight:700;color:var(--ok)}
 .loes{border:0;padding:0;margin:14px 0 0}.loes summary{list-style:none;text-align:center;background:var(--ok);color:var(--card);border-radius:12px;padding:14px;font-size:1.15rem;font-weight:700}.loes summary::-webkit-details-marker{display:none}.loes summary:focus-visible{outline:3px solid var(--plus);outline-offset:2px}.loes[open] summary{background:none;color:var(--ok);border:2px solid var(--ok);padding:8px;font-size:1rem}
 .wechsel{display:flex;justify-content:flex-end;gap:8px;margin:32px 0 0;padding-top:14px;border-top:1px solid var(--line)}.wechsel button{color:var(--soft);font-size:.95rem}.wechsel .vor{margin-right:auto}
+.regeln{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.regeln th,.regeln td{border-top:1px solid var(--line);padding:10px 6px;text-align:left;vertical-align:top}.regeln tr:first-child th{border:0;color:var(--soft);font-size:.9rem}.regeln td:first-child,.regeln td:last-child{white-space:nowrap;font-weight:700}
 </style>
 </head>
 <body>
@@ -449,6 +450,7 @@ function seite(id){
     card(d=>d.innerHTML=`<h2>Video von Lehrer Schmidt</h2>${VIDEO[id].map(f=>`<a class="vid" href="https://www.youtube.com/watch?v=${f[0]}" target="_blank" rel="noopener">▶ ${f[1]} (${f[2]} min)</a><p class="soft">${f[3]}</p>`).join('')}`);
     card(d=>d.innerHTML=`<h2>Merksatz</h2><div class="sag">„${h.sag}“</div><h2>Kurz nachgefragt</h2>${h.frag.map(f=>`<details><summary>${f[0]}</summary>${f[1]}</details>`).join('')}`);
     TEILE[id].forEach(f=>card(f));
+    if(['4','7'].includes(''+id))card(d=>d.innerHTML=`<h2>Zwei Minus: Was gilt wann?</h2><table class="regeln"><tr><th>Aufgabe</th><th>Was steht da?</th><th>Ergebnis</th></tr><tr><td>${k(-5)} · ${k(-3)}</td><td><b>Malzeichen.</b> Gleiche Zeichen, also ist das Ergebnis plus. Bei geteilt genauso.</td><td>${z(15)}</td></tr><tr><td>${z(-5)} − ${k(-3)}</td><td><b>Zwei Minus direkt hintereinander.</b> Nur diese zwei werden zu plus: ${z(-5)} ${t(3)}. Dann ausrechnen.</td><td>${z(-2)}</td></tr><tr><td>${z(-5)} ${t(-3)}</td><td><b>Nur ein Minus zwischen den Zahlen.</b> Die Schulden wachsen.</td><td>${z(-8)}</td></tr></table>`);
     card(d=>d.innerHTML=`<h2>Typische Fehler</h2><dl>${h.hakt.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl><div class="note">${FALLE[id]}</div>`,'falle');
     const m=MEHR[id];
     if(m){card(d=>{d.innerHTML=`<h2>Wenn es schwerer wird</h2><b>Große Zahlen</b><div class="calc">${m[0]}</div><p>${m[1]}</p><br><b>Mit Komma</b><div class="calc">${m[2]}</div><p>${m[3]}</p><p class="row"><button class="zk">Komma-Regeln ansehen</button></p>`;d.querySelector('.zk').onclick=()=>seite('K')});card(d=>uebung(d,[id]))}
